@@ -1,0 +1,6 @@
+# the drawing tool leaves this behind if stopped
+assets/_art.html
+__pycache__/
+Thumbs.db
+# review screenshots, not part of the site
+Claude outputs/

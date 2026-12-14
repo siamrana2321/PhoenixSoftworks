@@ -1,0 +1,156 @@
+PALMCURSOR - TERMS AND CONDITIONS AND LICENCE AGREEMENT
+Version 1.1
+
+Please read these terms before installing PalmCursor. By ticking "I accept", installing or using
+PalmCursor you agree to them. If you do not agree, do not install or use PalmCursor.
+
+
+1. WHAT THESE TERMS COVER
+1.1 "PalmCursor" means the Windows program, the web page it shows on your phone, its updates and
+    its documents. "Seller" means the person or business from whom you obtained PalmCursor.
+    "You" means the person or organisation installing or using it.
+1.2 These terms are a binding agreement between you and the Seller.
+1.3 You must be at least 15 years old, or have the permission of a parent or guardian who accepts
+    these terms for you. If you accept for an organisation, you confirm that you may do so.
+
+2. LICENCE
+2.1 PalmCursor is licensed, not sold. When you follow these terms, you receive a limited,
+    non-exclusive, non-transferable licence to use it.
+2.2 One licence key allows use on one Windows PC, with phones that you control, until the expiry
+    date in the key.
+2.3 All rights not expressly given to you are reserved.
+
+3. FREE TRIAL
+3.1 Without a licence key you may try PalmCursor for one day. Screen view, clipboard and power
+    control are not available during the trial.
+3.2 The trial starts once for each PC. Removing and installing PalmCursor again, or changing the
+    date of the PC, does not start a new trial.
+
+4. LICENCE PERIOD, RENEWAL AND CHANGE OF PC
+4.1 A licence lasts one year, or one month (30 days) on the monthly plan, from the date the key
+    is made, unless the Seller states otherwise.
+    It does not renew by itself. When it ends, phones can no longer connect until you enter a
+    new key.
+4.2 A key works only on the PC it was made for. If you change your PC, or reinstall or reset
+    Windows, ask the Seller to move your licence. The expiry date stays the same.
+4.3 Keep your key. If you remove PalmCursor and install it again, you must enter the key again.
+
+5. PRICE, PAYMENT AND REFUNDS
+5.1 The price and the way of paying are those the Seller states when you buy.
+5.2 Please use the free trial to make sure PalmCursor works for you before you pay.
+5.3 After a licence key has been delivered, payments are not refunded, except:
+    (a) if the key cannot be made to work on the PC it was made for and the Seller cannot correct
+        this within a reasonable time; or
+    (b) where the law requires a refund.
+
+6. PERMITTED AND PROHIBITED USE
+6.1 Use PalmCursor only on a PC that you own, or that its owner has clearly allowed you to control.
+6.2 You must not use PalmCursor to access, watch or control any computer without permission, to
+    spy on anyone, to collect information about other people without their consent, to commit or
+    help an offence, or in any other unlawful way.
+6.3 You must not, except where the law gives you that right:
+    (a) copy, sell, rent, lend, share or publish the program or your licence key;
+    (b) remove, change or get around the licence check, trial limits or security measures;
+    (c) reverse engineer, decompile or take apart the program;
+    (d) remove notices of ownership; or
+    (e) use the program to build or sell a competing product.
+6.4 Do not use PalmCursor where a failure or delay could cause injury, death or serious damage,
+    for example to control medical, industrial, transport or emergency equipment.
+
+7. REMOTE CONTROL AND SECURITY
+7.1 An approved phone can fully control your PC. This includes the lock screen, signing-in screen
+    and administrator permission prompts, and, when you allow it, seeing the screen, using the
+    clipboard and turning the PC off or restarting it.
+7.2 You are responsible for: which phones you approve; keeping your PIN private; keeping your
+    phones and PC secure; removing lost or unused phones; and keeping Windows up to date.
+7.3 Use PalmCursor only on a private network that you trust. Do not use it on public Wi-Fi and do
+    not make it reachable from the internet.
+7.4 PalmCursor uses a security certificate that your own PC creates, so a phone's browser shows a
+    warning the first time. Compare the security code before you continue if you are unsure.
+7.5 The program is not signed with a commercial code-signing certificate. Windows or antivirus
+    software may show a warning. Install only a copy received from the Seller.
+7.6 No software is free of faults or completely secure.
+7.7 Remote actions can lose unsaved work, for example a forced restart or shut down.
+
+8. PRIVACY AND YOUR DATA
+8.1 PalmCursor works on your own network. It does not send your screen, clipboard, typing or any
+    other data to the Seller, and it has no advertising or tracking.
+8.2 It keeps on your PC: your settings and PIN; the names of approved phones and when they last
+    connected; an activity log with the network addresses of devices that connected or tried to
+    connect; its certificate; and your licence key.
+8.3 It keeps in the Windows registry when the trial started and the latest date seen. This remains
+    after you remove PalmCursor.
+8.4 A phone that is not used for 90 days is forgotten and must be approved again.
+8.5 The Device ID you give to the Seller is a one-way code made from your Windows installation.
+    The Seller cannot read information about your PC from it.
+8.6 The Seller keeps your name, contact details, Device ID and payment reference to deliver,
+    renew and support your licence and to keep business records. The Seller does not sell this
+    information, and discloses it only where the law requires. You may ask the Seller to see,
+    correct or delete it, subject to records the law requires the Seller to keep.
+
+9. SUPPORT AND UPDATES
+9.1 Support is given by the Seller by message, as far as reasonably possible. No response time is
+    promised.
+9.2 Updates and new features are not promised. These terms also cover any update you receive.
+9.3 Changes to Windows, browsers, phones or networks may stop some features from working.
+
+10. OWNERSHIP
+10.1 PalmCursor, its name, logo, design and contents belong to their owner and are protected by
+     law. You receive no ownership of them.
+10.2 If you send a suggestion, the Seller may use it freely, without payment to you.
+
+11. SOFTWARE FROM OTHERS
+11.1 PalmCursor includes components from others, such as Python, Tcl/Tk, OpenSSL and PyInstaller.
+     Each keeps its own licence, found in the "licenses" folder. Where such a licence gives you a
+     wider right for that component, that licence applies to it.
+
+12. NO WARRANTY
+12.1 To the fullest extent the law allows, PalmCursor is provided "as is" and "as available",
+     without any warranty or condition, express or implied, including that it is fit for a
+     particular purpose, of satisfactory quality, secure, uninterrupted or free of errors.
+
+13. LIMITATION OF LIABILITY
+13.1 To the fullest extent the law allows, the Seller and the owner of PalmCursor are not liable
+     for any indirect, incidental, special or consequential loss, or for loss of data, profit,
+     business, use or goodwill, however caused.
+13.2 To the fullest extent the law allows, their total liability for everything connected with
+     PalmCursor is limited to the amount you paid for your current licence, or nothing if you use
+     the free trial.
+13.3 Nothing in these terms excludes or limits liability that the law does not allow to be
+     excluded or limited, such as for fraud, or takes away your rights as a consumer.
+
+14. YOUR RESPONSIBILITY FOR MISUSE
+14.1 If you use PalmCursor unlawfully or break these terms, you are responsible for the resulting
+     claims, losses and costs, including those brought by other people against the Seller, to the
+     extent the law allows.
+
+15. ENDING THE LICENCE
+15.1 You may stop at any time by removing PalmCursor.
+15.2 Your licence ends automatically if you seriously break these terms. You must then stop using
+     PalmCursor and remove it. No refund is due, except where the law requires one.
+15.3 Sections 6, 8, 10 and 12 to 17 continue to apply after the licence ends.
+
+16. CHANGES TO THESE TERMS
+16.1 A newer version of PalmCursor may come with updated terms. You will be asked to accept them
+     before installing it. A change does not reduce rights you already paid for during your
+     current licence period.
+
+17. LAW AND DISPUTES
+17.1 These terms are governed by the laws of the People's Republic of Bangladesh.
+17.2 Please contact the Seller first, so that a problem can be settled in a friendly way. If it is
+     not settled within 30 days, the courts of Bangladesh have jurisdiction. This does not remove
+     any right you have to complain to a consumer protection authority.
+
+18. GENERAL
+18.1 If part of these terms cannot be enforced, the rest still applies.
+18.2 Not acting on a breach does not give up the right to act later.
+18.3 You may not transfer these terms or your licence without the Seller's written permission. The
+     Seller may transfer them to a successor of the business.
+18.4 The Seller is not responsible for delay or failure caused by events beyond reasonable
+     control.
+18.5 These terms, with the price and licence period agreed when you buy, are the whole agreement
+     about PalmCursor.
+
+19. CONTACT
+     Contact the Seller from whom you obtained PalmCursor. Keep a record of your licence number
+     and payment reference.

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs><linearGradient id="brand" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="512" y2="512"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#2482f6"/></linearGradient></defs>
+<rect x="0" y="0" width="512" height="512" rx="116" fill="url(#brand)"/>
+<path d="M176 70 L176 306.64 L233.12 253.6 L273.92 343.36 L324.92 319.9 L284.12 233.2 L361.64 231.16Z" fill="#ffffff" stroke="#ffffff" stroke-width="16" stroke-linejoin="round"/>
+<path d="M413.16 315.57 L409.24 322.56 L405 329.38 L400.46 336 L395.63 342.4 L390.51 348.58 L385.12 354.53 L379.46 360.22 L373.56 365.66 L367.41 370.82 L361.04 375.7 L354.46 380.29 L347.68 384.58 L340.71 388.55 L333.56 392.21 L326.26 395.54 L318.82 398.55 L311.25 401.21 L303.57 403.53 L295.79 405.5 L287.93 407.11 L280 408.37 L272.03 409.28 L264.02 409.82 L256 410 L247.98 409.82 L239.97 409.28 L232 408.37 L224.07 407.11 L216.21 405.5 L208.43 403.53 L200.75 401.21 L193.18 398.55 L185.74 395.54 L178.44 392.21 L171.29 388.55 L164.32 384.58 L157.54 380.29 L150.96 375.7 L144.59 370.82 L138.44 365.66 L132.54 360.22 L126.88 354.53 L121.49 348.58 L116.37 342.4 L111.54 336 L107 329.38 L102.76 322.56 L98.84 315.57" fill="none" stroke="#b0ecff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
