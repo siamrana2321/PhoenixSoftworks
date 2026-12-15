@@ -84,6 +84,19 @@ hidden. All of it uses one easing curve, `--ease` at the top of `css/style.css`.
 entrance to something new, give it the class `reveal` (and `reveal-scale` for cards and pictures);
 `spot` gives a card the light that follows the mouse.
 
+**Which design is live (16 Dec 2026):** the soft-glow design again (violet glows behind the phoenix, floating light dots, no
+medallion), because the owner prefers it. It is the design of commit `0d060da` with everything added since: the Quick Start page,
+the links, the PalmCursor page's "From your hand to your PC" picture (`LINK_ART` in `tools/build.py`, `.link-art` at the end of
+`css/style.css`) and buttons that are never underlined on text pages (only links inside text are). Other designs are saved outside the
+repository in `PhoenixSoftworks_design_backups` (each with a note on how to bring it back): `majestic-github-24175da` (crisp light,
+medallion hero), `glow-2026-12-16` (glowing phoenix, longer home page) and `previous-2026-12-16` (calmer, no capital labels).
+
+Other design versions are kept outside the repository, in `PhoenixSoftworks_design_backups` (each with a note on how to bring it
+back): `glow-2026-12-16` (a glowing phoenix without circles, a longer home page) and `previous-2026-12-16` (calmer: no capital
+labels, no scroll fade-ins, plain lists). The live design is the one on GitHub. The PalmCursor page has "From your hand to
+your PC": an animated phone, Wi-Fi and PC picture (`LINK_ART` in `tools/build.py`, `.link-art` at the end of `css/style.css`)
+above the three setup steps. Buttons are never underlined on text pages (only links inside text are).
+
 ## Put it online with GitHub Pages
 
 The repository must be **public** on a free account, so put only website files in it. Never

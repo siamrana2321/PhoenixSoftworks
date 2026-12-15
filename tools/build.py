@@ -186,7 +186,7 @@ def with_crumbs(body, trail):
 
 def page_head(kicker_en, kicker_bn, title, lead=""):
     lead = f'<p class="lead">{lead}</p>' if lead else ""
-    return f"""<section class="page-head"><div class="wrap">
+    return f"""<section class="page-head"><span class="glow g1"></span><div class="wrap">
   <p class="kicker">{t(kicker_en, kicker_bn)}</p><h1>{title}</h1>{lead}
 </div></section>"""
 
@@ -202,6 +202,7 @@ def whatsapp_button(cls="btn btn-line"):
 
 def cta(title, text, order=None):
     return f"""<section class="cta-band" id="contact"><div class="wrap"><div class="cta reveal reveal-scale">
+<span class="cta-glow" aria-hidden="true"></span>
 <span class="emblem" aria-hidden="true"><i class="halo"></i><img src="assets/phoenix-small.webp" alt="" width="120" height="121" loading="lazy"></span>
 <h2>{title}</h2><p>{text}</p>
 <div class="actions">
@@ -250,7 +251,7 @@ RIBBONS = """<svg class="ribbons" viewBox="0 0 1440 400" preserveAspectRatio="no
 
 def hero():
     return f"""<section class="hero hero-home">
-  {RIBBONS}
+  <span class="glow g1"></span><span class="glow g2"></span><span class="glow g3"></span>{RIBBONS}
   <div class="wrap hero-grid">
     <div class="hero-art" aria-hidden="true">
       <span class="aura"></span><canvas class="embers"></canvas>
@@ -312,6 +313,21 @@ SOON = f"""<div class="soon reveal reveal-scale"><span class="emblem" aria-hidde
       <h3>{t("More products are on the way", "আরও প্রোডাক্ট আসছে")}</h3>
       <p>{t("Follow our Facebook page to hear about the next one first.", "পরেরটির খবর আগে পেতে আমাদের Facebook পেজ ফলো করুন।")}</p></div>
       <a class="btn btn-line btn-small" href="{PAGE}" rel="noopener">{icon("facebook")}{t("Follow on Facebook", "Facebook-এ ফলো করুন")}</a></div>"""
+
+
+LINK_ART = """<div class="link-art" aria-hidden="true">
+  <div class="la-dev la-phone"><span class="la-pad"><b class="la-finger"></b><i class="la-tap"></i></span></div>
+  <div class="la-link">
+    <svg class="la-waves" viewBox="0 0 120 60"><path d="M10 40a50 50 0 0 1 100 0"/><path d="M28 42a32 32 0 0 1 64 0"/><path d="M46 44a14 14 0 0 1 28 0"/><circle cx="60" cy="50" r="2.6"/></svg>
+    <svg class="la-wire" viewBox="0 0 400 24"><path id="la-path" d="M0 12H400"/>
+      <circle class="pk" r="3.6"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#la-path"/></animateMotion></circle>
+      <circle class="pk" r="3.6"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite"><mpath href="#la-path"/></animateMotion></circle>
+      <circle class="pk" r="3.6"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite"><mpath href="#la-path"/></animateMotion></circle>
+    </svg>
+  </div>
+  <div class="la-dev la-pc"><span class="la-screen"><i class="la-cursor"></i><i class="la-click"></i></span><span class="la-stand"></span></div>
+</div>"""
+
 
 
 def home():
@@ -461,7 +477,7 @@ def palmcursor():
         for f, en, bn in shots)
     body = f"""
 <section class="hero hero-product">
-  {RIBBONS}
+  <span class="glow g1"></span><span class="glow g2"></span>{RIBBONS}
   <div class="wrap split">
     <div class="copy">
       {crumbs((t("Home", "হোম"), "index.html"), (t("Products", "প্রোডাক্ট"), "products.html"), ("PalmCursor", None))}
@@ -511,14 +527,15 @@ def palmcursor():
 
 <section class="setup">
   <div class="wrap">
-    {head("Set up", "সেটআপ", t("Ready in three steps", "তিন ধাপে তৈরি"))}
+    {head("Set up", "সেটআপ", t("From your hand to your PC", "আপনার হাত থেকে PC-তে"), t("Your phone and your PC talk over your own Wi-Fi. No cloud, no account.", "ফোন আর PC কথা বলে আপনার নিজের Wi-Fi-তে। ক্লাউড বা অ্যাকাউন্ট লাগে না।"))}
+    {LINK_ART}
     {steps(setup)}
     <p class="needs reveal">{t("You need: a Windows 10 or 11 PC, an Android phone with Chrome, and both on the same Wi-Fi. <a href=\"palmcursor-quick-start.html\">Read the Quick Start guide</a> for every step, with pictures.", "লাগবে: Windows 10/11 PC, Chrome-সহ Android ফোন, এবং দুটোই একই Wi-Fi-তে। ছবিসহ প্রতিটি ধাপ <a href=\"palmcursor-quick-start.html\">দ্রুত গাইডে</a> দেখুন।")}</p>
   </div>
 </section>
 
 <section class="pricing" id="pricing">
-  
+  <span class="glow g1"></span>
   <div class="wrap">
     {head("Pricing", "দাম", t("One key, one PC", "এক লাইসেন্স, এক PC"),
           t("Try it free first. Every plan has all features.", "আগে ফ্রি চালিয়ে দেখুন। প্রতিটি প্ল্যানে সব ফিচার আছে।"))}
@@ -570,7 +587,7 @@ def palmcursor():
 # ---------------------------------------------------------------- terms, privacy, not found
 
 def doc_page(title, intro, inner):
-    return f"""<section class="doc-hero"><div class="wrap doc"><h1>{title}</h1><p class="lead">{intro}</p></div></section>
+    return f"""<section class="doc-hero"><span class="glow g1"></span><div class="wrap doc"><h1>{title}</h1><p class="lead">{intro}</p></div></section>
 <section class="doc-body"><div class="wrap doc">{inner}</div></section>"""
 
 
@@ -699,7 +716,7 @@ def quick_start():
     gesture_rows = "".join(f"<tr><th scope='row'>{bi(*a)}</th><td>{bi(*b)}</td></tr>" for a, b in gestures)
     faq_html = "".join(f'<details class="reveal"><summary>{bi(*q)}</summary><p>{bi(*a)}</p></details>' for q, a in faq)
     body = f"""
-<section class="page-head"><div class="wrap">
+<section class="page-head"><span class="glow g1"></span><div class="wrap">
   {crumbs((t("Home", "হোম"), "index.html"), (t("Products", "প্রোডাক্ট"), "products.html"), ("PalmCursor", "palmcursor.html"), ("Quick Start", None))}
   <p class="kicker">{bi("Quick Start", "দ্রুত শুরু")}</p>
   <h1>{bi("PalmCursor Quick Start", "PalmCursor দ্রুত শুরু")}</h1>
@@ -888,7 +905,7 @@ def privacy():
 
 
 def not_found():
-    body = f"""<section class="lost"><div class="wrap">
+    body = f"""<section class="lost"><span class="glow g1"></span><div class="wrap">
 <img src="{ADDRESS}assets/mark.webp" alt="" width="160" height="160">
 <h1>404</h1><p class="lead">{t("This page is not here.", "এই পেজটি নেই।")}</p>
 <div class="actions"><a class="btn btn-main" href="{ADDRESS}">{t("Go to the home page", "হোম পেজে যান")}</a></div></div></section>"""

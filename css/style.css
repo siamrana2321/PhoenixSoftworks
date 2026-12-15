@@ -124,12 +124,19 @@ section { position: relative; padding: clamp(56px, 7vw, 96px) 0; }
 .head.left .lead { margin-inline: 0; }
 .kicker { display: inline-flex; align-items: center; gap: 12px; font: 600 15px/1.3 var(--display); letter-spacing: .02em; color: var(--orchid); margin-bottom: 14px; }
 .kicker::before { content: ""; width: 24px; transition: width .8s var(--ease) .15s; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--ember), var(--magenta)); }
+.glow { position: absolute; border-radius: 50%; filter: blur(70px); z-index: -2; pointer-events: none; animation: drift 26s ease-in-out infinite alternate; will-change: transform; }
+.glow.g2 { animation-duration: 32s; animation-direction: alternate-reverse; }
+.glow.g3 { animation-duration: 38s; }
+@keyframes drift { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(70px,-44px,0) scale(1.12); } }
 main > section { isolation: isolate; }
 
 /* ------------------------------------------------------------ home: first screen */
 .hero { overflow: hidden; }
 .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 140px; z-index: -1; background: linear-gradient(180deg, transparent, var(--ink)); pointer-events: none; }
 .hero-home { min-height: min(100svh, 900px); display: flex; align-items: center; padding: 116px 0 88px; }
+.hero-home .glow.g1 { width: 820px; height: 680px; left: -240px; top: -10%; background: radial-gradient(circle, rgba(123,53,245,.36), transparent 64%); }
+.hero-home .glow.g2 { width: 680px; height: 560px; right: -240px; bottom: -14%; background: radial-gradient(circle, rgba(212,59,234,.22), transparent 64%); }
+.hero-home .glow.g3 { width: 440px; height: 440px; left: 38%; top: 6%; background: radial-gradient(circle, rgba(255,164,110,.12), transparent 64%); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
 /* the phoenix: a cut-out with no background. A still aura behind it, embers around it, and only the bird floats. */
 .hero-art { position: relative; isolation: isolate; justify-self: center; width: min(100%, 560px); aspect-ratio: 960 / 969; animation: rise-in 1.2s var(--ease) both; }
@@ -179,6 +186,9 @@ svg.big { width: 56px; height: 56px; padding: 12px; stroke-width: 1.5; color: va
 .spot:hover svg.big { translate: 0 -3px; }
 
 /* ------------------------------------------------------------ home: products */
+.showcase .glow, .showcase::before { pointer-events: none; }
+.showcase::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(60% 50% at 70% 55%, rgba(123,53,245,.18), transparent 70%), linear-gradient(180deg, transparent, rgba(14,16,48,.6) 30%, rgba(14,16,48,.6) 70%, transparent); }
 .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .product { --turn: 0deg; position: relative; display: flex; flex-direction: column; border-radius: 32px; overflow: hidden; box-shadow: 0 30px 80px -50px rgba(139,61,255,.6);
   background: linear-gradient(160deg, #141640, #0b0d27) padding-box,
@@ -287,7 +297,10 @@ html.js .steps li.seen .step-n::after { animation: ring 1.5s var(--ease) .25s 1 
 .cta { position: relative; isolation: isolate; overflow: hidden; text-align: center; border-radius: 36px; padding: clamp(48px, 7vw, 88px) 24px;
   background: radial-gradient(60% 80% at 50% 0%, rgba(139,61,255,.45), transparent 70%), radial-gradient(40% 60% at 85% 100%, rgba(255,164,110,.18), transparent 70%), #0e1030;
   border: 1px solid var(--line); }
-.cta > * { position: relative; }
+.cta > :not(.cta-glow) { position: relative; }
+.cta-glow { position: absolute; inset: -30%; z-index: -1; pointer-events: none; animation: ambient 18s ease-in-out infinite alternate; will-change: transform;
+  background: radial-gradient(34% 34% at 30% 42%, rgba(139,61,255,.42), transparent 70%), radial-gradient(30% 30% at 70% 58%, rgba(212,59,234,.3), transparent 70%), radial-gradient(20% 20% at 55% 22%, rgba(255,164,110,.16), transparent 70%); }
+@keyframes ambient { from { transform: translate3d(-4%, -3%, 0) rotate(0deg); } to { transform: translate3d(5%, 4%, 0) rotate(10deg) scale(1.06); } }
 .cta .emblem { margin: 0 auto 18px; }
 .cta p { color: #d8d0f5; margin: 14px auto 0; }
 .cta .actions { justify-content: center; }
@@ -309,6 +322,8 @@ footer .copy { width: 100%; font-size: 13px; color: #8a84ad; }
 
 /* ------------------------------------------------------------ PalmCursor: first screen */
 .hero-product { padding: 112px 0 clamp(48px, 6vw, 80px); }
+.hero-product .glow.g1 { width: 820px; height: 680px; right: -160px; top: -10%; background: radial-gradient(circle, rgba(123,53,245,.42), transparent 62%); }
+.hero-product .glow.g2 { width: 520px; height: 420px; left: -200px; bottom: 0; background: radial-gradient(circle, rgba(255,164,110,.14), transparent 62%); }
 .split { display: grid; grid-template-columns: 1fr 1.08fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
 .product-badge { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 22px; }
 .product-badge img { width: 40px; height: 40px; border-radius: 11px; }
@@ -375,6 +390,7 @@ figcaption { margin-top: 16px; font: 600 15px/1.3 var(--display); color: #ddd6f6
 
 /* ------------------------------------------------------------ PalmCursor: prices */
 .pricing { overflow: hidden; }
+.pricing .glow.g1 { width: 900px; height: 600px; left: 50%; top: 30%; margin-left: -450px; background: radial-gradient(circle, rgba(139,61,255,.3), transparent 62%); }
 .plans { display: grid; grid-template-columns: 1fr 1.18fr 1fr; gap: 22px; align-items: center; max-width: 1060px; margin: 0 auto; }
 .plan { position: relative; display: flex; flex-direction: column; text-align: center; padding: 36px 28px; border-radius: 28px; background: rgba(14,16,48,.75); border: 1px solid var(--line); }
 .plan h3 { font-size: 19px; color: #ddd6f6; }
@@ -417,15 +433,17 @@ html.js .faq details.is-open summary::after, html:not(.js) .faq details[open] su
 
 /* ------------------------------------------------------------ text pages and 404 */
 .doc-hero { padding: 120px 0 16px; overflow: hidden; }
+.doc-hero .glow.g1 { width: min(700px, 120vw); height: 340px; left: -150px; top: -140px; background: radial-gradient(circle, rgba(123,53,245,.4), transparent 62%); }
 .doc-body { padding-top: 8px; }
 .doc { max-width: 760px; }
 .doc h1 { font-size: clamp(32px, 4.4vw, 50px); }
 .doc h2 { font-size: 21px; margin: 32px 0 10px; padding-top: 20px; border-top: 1px solid var(--line); }
 .doc p { color: #c9c3e6; margin-bottom: 12px; }
 .doc .lead { color: var(--muted); }
-.doc a { text-decoration: underline; text-underline-offset: 3px; }
+.doc a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; }
 .doc .terms p.item { padding-left: 2.8em; text-indent: -2.8em; }
 .lost { min-height: 100svh; display: grid; place-items: center; text-align: center; overflow: hidden; padding-top: 100px; }
+.lost .glow.g1 { width: 700px; height: 600px; left: 50%; top: 10%; margin-left: -350px; background: radial-gradient(circle, rgba(123,53,245,.45), transparent 62%); }
 .lost img { width: 150px; margin: 0 auto 10px; }
 .lost h1 { font-size: clamp(64px, 12vw, 120px); background: var(--glow); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lost .lead { margin-inline: auto; }
@@ -486,6 +504,7 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
   .hero-home { display: block; min-height: 0; padding: 0 0 60px; }
   .hero-grid { grid-template-columns: 1fr; gap: 14px; }
   .hero-art { width: min(78vw, 320px); margin: 92px auto 0; }
+  .hero-home .glow.g1 { width: 520px; height: 520px; left: -200px; top: 0; }
   .products { grid-template-columns: 1fr; }
   .hero-product { padding-top: 104px; }
   .film-frame { max-width: 440px; width: 100%; margin: 0 auto; }
@@ -535,6 +554,7 @@ nav.main a:not(.btn)::before, footer nav a::before { content: ""; position: abso
 
 /* ------------------------------------------------------------ the top of a company page (Products, How to buy, Contact) */
 .page-head { position: relative; overflow: hidden; padding: 128px 0 clamp(8px, 2vw, 24px); text-align: center; }
+.page-head .glow.g1 { width: min(760px, 120vw); height: 320px; left: 50%; top: -120px; margin-left: min(-380px, -60vw); background: radial-gradient(circle, rgba(123,53,245,.38), transparent 64%); }
 .page-head h1 { font-size: clamp(34px, 4.6vw, 54px); }
 .page-head .lead { margin-inline: auto; margin-top: 14px; }
 .page-head + section { padding-top: clamp(24px, 3.5vw, 44px); }
@@ -594,77 +614,12 @@ header.top { view-transition-name: site-header; }
 body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 body > main { flex: 1 0 auto; }
 
-/* ============================================================ majestic: crisp light, hairlines and flat deep surfaces
-   The colours are unchanged. What went: blurry glow blobs, soft spots, bokeh dots and glowing borders.
-   What replaces them: a sharp halo and a thin arc of light around the phoenix, fine sparks, hairline rules,
-   flat deep surfaces with a gradient edge, and gold (the ember) used only for thin accents. */
+/* tokens the newer pages use (the Quick Start and the phone-to-PC picture) */
 :root {
   --surface: #0c0e2a; --surface-2: #10133a;
   --hair: rgba(200,107,250,.22); --hair-2: rgba(200,107,250,.5);
   --edge: linear-gradient(135deg, rgba(200,107,250,.75), rgba(255,255,255,.07) 38%, rgba(255,164,110,.65));
-  --rule: linear-gradient(90deg, transparent, rgba(200,107,250,.3) 22%, rgba(255,164,110,.5) 50%, rgba(200,107,250,.3) 78%, transparent);
 }
-body { background: linear-gradient(180deg, #070919 0%, #090b23 50%, #070919 100%); }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* a fine rule between sections, and above the footer */
-main > section + section::before, footer::before { content: ""; position: absolute; top: 0; left: 50%; width: min(var(--wrap), 100% - 40px); height: 1px; translate: -50% 0; background: var(--rule); pointer-events: none; }
-main > .hero + section::before, main > .page-head + section::before, main > .cta-band::before { display: none; }
-footer { border-top: 0; position: relative; }
-
-/* the phoenix: a sharp medallion, a thin dashed ring turning very slowly, and one arc of light travelling round it */
-.hero-art::before { content: ""; position: absolute; inset: -3%; border-radius: 50%; z-index: -2; border: 1px solid var(--hair-2); background: rgba(139,61,255,.09); }
-.hero-art::after { content: ""; position: absolute; inset: -17%; border-radius: 50%; z-index: -2; border: 1px dashed rgba(255,164,110,.3); animation: spin 120s linear infinite; }
-.hero-art .aura { inset: -9%; border-radius: 50%; z-index: -1; background: conic-gradient(from 0deg, transparent 0 56%, rgba(255,164,110,.95) 76%, rgba(212,59,234,.95) 88%, transparent 100%);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
-  animation: spin 28s linear infinite; }
-.hero-art .bird { filter: drop-shadow(0 12px 22px rgba(3,4,18,.65)); }
-
-/* flat deep surfaces with a hairline, gold on hover */
-.promise-list > div, .channel, .plan, .soon, .faq details, .needs { background: var(--surface); border: 1px solid var(--hair); box-shadow: none; }
-.feature-lead article { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--hair); }
-.promise-list > div:hover, .feature-lead article:hover, .channel:hover, .plan:hover, .faq details:hover { border-color: rgba(255,164,110,.45); box-shadow: 0 26px 50px -34px #000; }
-.spot::before { display: none; }
-.spot:hover svg.big, .service-list li:hover svg.big { box-shadow: none; border-color: rgba(255,164,110,.5); }
-html.js .faq details.is-open, html:not(.js) .faq details[open] { background: var(--surface-2); border-color: rgba(255,164,110,.45); box-shadow: none; }
-.needs { border-style: solid; }
-
-/* product cards and the best plan: a steady gradient edge instead of a glowing, spinning one */
-.product { background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--edge) border-box; animation: none; border-radius: 28px; box-shadow: 0 40px 80px -50px #000; }
-.product:hover { box-shadow: 0 46px 90px -50px #000; }
-.product-stage { background: linear-gradient(180deg, var(--surface-2), var(--surface)); }
-.soon { border: 1px dashed rgba(200,107,250,.35); }
-.plan.best { animation: none; background: linear-gradient(170deg, #1a1450, #0e0c31) padding-box, linear-gradient(160deg, #e2a4ff, #8b3dff 38%, #ffa46e) border-box; box-shadow: 0 30px 60px -34px #000; }
-.plan.best::before { display: none; }
-.plan.best:hover { box-shadow: 0 36px 70px -34px #000; }
-.laptop-screen { background: linear-gradient(135deg, #1b1352, #0c0a2b); }
-.film-frame { background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--edge) border-box; border: 1px solid transparent; box-shadow: 0 40px 80px -50px #000; }
-.film-frame:hover { box-shadow: 0 46px 90px -50px #000; }
-
-/* the closing panel: one steady edge, a short gold line at the top, a ring round the emblem */
-.cta { background: linear-gradient(#0b0d28, #0b0d28) padding-box, var(--edge) border-box; border: 1px solid transparent; }
-.cta::before { content: ""; position: absolute; top: 0; left: 50%; width: 140px; height: 2px; translate: -50% 0; background: linear-gradient(90deg, transparent, var(--ember), transparent); }
-.emblem .halo { inset: -20%; background: none; border: 1px solid var(--hair-2); animation: none; }
-
-/* quieter buttons: the gradient stays, the pink glow goes */
-.btn-main { box-shadow: 0 8px 22px -12px rgba(139,61,255,.7), inset 0 1px 0 rgba(255,255,255,.22); }
-.btn-main:hover { box-shadow: 0 12px 28px -12px rgba(139,61,255,.8), inset 0 1px 0 rgba(255,255,255,.3); }
-.btn-line:hover { box-shadow: none; }
-.play { box-shadow: 0 10px 26px -10px rgba(139,61,255,.8), inset 0 1px 0 rgba(255,255,255,.3); }
-nav.main a:not(.btn):hover, nav.main a[aria-current="page"] { text-shadow: none; }
-nav.main a:not(.btn)::after, footer nav a::after { box-shadow: none; }
-footer nav a:hover { text-shadow: none; }
-nav.main a.btn[aria-current="page"] { box-shadow: 0 0 0 2px rgba(255,255,255,.4); }
-.steps::before { box-shadow: none; opacity: .55; }
-.step-n { box-shadow: none; }
-
-/* gold, used for thin things only: the small headings and the rules */
-.kicker { text-transform: uppercase; letter-spacing: .22em; font-size: 12.5px; color: var(--ember); gap: 14px; }
-.kicker::before, .kicker::after { content: ""; width: 28px; height: 1px; border-radius: 0; background: linear-gradient(90deg, transparent, var(--ember)); transition: width .8s var(--ease) .15s; }
-.kicker::after { transform: scaleX(-1); }
-.head.left .kicker::after { display: none; }
-html.js .head:not(.seen) .kicker::before, html.js .head:not(.seen) .kicker::after { width: 0; }
-.page-head h1::after { content: ""; display: block; width: 64px; height: 2px; margin: 18px auto 0; background: linear-gradient(90deg, transparent, var(--ember), transparent); }
 
 /* ============================================================ PalmCursor Quick Start (a page of the site, in English and Bangla) */
 .qs-bn { display: none; font-family: var(--bangla); line-height: 1.85; }
@@ -703,8 +658,7 @@ html:not(.js) .seg { display: none; }
 .qs-steps li::before { content: counter(q); position: absolute; left: 0; top: 1px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 700 15px/1 var(--display);
   color: var(--ember); border: 1px solid rgba(255,164,110,.5); background: rgba(255,164,110,.08); }
 .qs code { font: 600 .92em ui-monospace, Consolas, monospace; background: rgba(139,61,255,.14); border: 1px solid var(--hair); border-radius: 6px; padding: 1px 7px; color: #fff; word-break: break-all; }
-.qs a { text-decoration: underline; text-underline-offset: 3px; }
-.qs .btn, .qs .crumbs a { text-decoration: none; }
+.qs a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; }
 
 .callout { margin: 22px 0; padding: 20px 24px; border-radius: 18px; background: var(--surface); border: 1px solid var(--hair); border-left: 3px solid var(--orchid); }
 .callout.warn { border-left-color: var(--ember); }
@@ -745,3 +699,36 @@ html:not(.js) .seg { display: none; }
   .qs-table th, .qs-table td { display: block; width: 100%; padding: 14px 18px 4px; border-bottom: 0; } .qs-table td { padding: 0 18px 16px; border-bottom: 1px solid var(--hair); } .qs-table tr:last-child td { border-bottom: 0; }
   .qs-art { padding: 22px 12px; } .qs-next svg { rotate: 90deg; } }
 @media print { header.top, footer, .qs-bar, .to-top, .cta-band { display: none !important; } html[data-qs="bn"] .qs-en { display: none; } }
+
+/* ============================================================ "From your hand to your PC": the animated phone, Wi-Fi and PC picture on the PalmCursor page */
+:root { --gv: 168, 85, 247; --ge: 255, 164, 110; --gm: 212, 59, 234; --r-s: 10px; --r-m: 18px; }
+.setup .head h2::after { content: ""; display: block; width: 72px; height: 3px; margin: 16px auto 0; border-radius: 3px;
+  background: linear-gradient(90deg, rgb(var(--ge)), rgb(var(--gm))); box-shadow: 0 0 16px 1px rgba(var(--ge), .7); }
+.link-art { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 36px); max-width: 860px; margin: 0 auto clamp(40px, 5vw, 60px); }
+.la-dev { position: relative; flex: none; background: #0a0c24; border: 2px solid rgba(var(--gv), .65); box-shadow: 0 0 44px -6px rgba(var(--gv), .65), inset 0 0 26px rgba(var(--gv), .14); }
+.la-phone { width: clamp(78px, 12vw, 112px); aspect-ratio: 9 / 18; border-radius: var(--r-m); padding: 7px; }
+.la-pad, .la-screen { position: relative; display: block; height: 100%; overflow: hidden; background: linear-gradient(160deg, #1a1f5c, #0d1034 62%, #2a0f4a); }
+.la-pad { border-radius: var(--r-s); }
+.la-pc { width: clamp(130px, 22vw, 210px); aspect-ratio: 16 / 10; border-radius: var(--r-s); padding: 6px; margin-bottom: 18px; }
+.la-screen { border-radius: 6px; }
+.la-stand { position: absolute; left: 50%; bottom: -18px; translate: -50% 0; width: 36%; height: 14px; border: 2px solid rgba(var(--gv), .65); border-top: 0; border-radius: 0 0 8px 8px; box-shadow: 0 10px 24px -8px rgba(var(--gv), .7); }
+.la-finger { position: absolute; left: 20%; top: 72%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
+  background: radial-gradient(circle, #fff, rgba(var(--ge), .95) 55%, transparent 72%); box-shadow: 0 0 18px 4px rgba(var(--ge), .7); animation: la-move 7s ease-in-out infinite; }
+.la-cursor { position: absolute; left: 20%; top: 72%; width: 16px; height: 22px; background: #fff; clip-path: polygon(0 0, 0 100%, 30% 75%, 52% 100%, 66% 90%, 46% 66%, 82% 62%);
+  filter: drop-shadow(0 0 6px rgba(var(--ge), .95)); animation: la-move 7s ease-in-out infinite; }
+.la-tap, .la-click { position: absolute; left: 58%; top: 78%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 2px solid rgb(var(--ge)); border-radius: 50%; opacity: 0; animation: la-click 7s ease-out infinite; }
+@keyframes la-move { 0% { left: 20%; top: 72%; } 22% { left: 48%; top: 26%; } 46% { left: 76%; top: 52%; } 68%, 100% { left: 58%; top: 78%; } }
+@keyframes la-click { 0%, 70% { opacity: 0; scale: .4; } 72% { opacity: 1; scale: .6; } 92%, 100% { opacity: 0; scale: 3.4; } }
+.la-link { position: relative; flex: 1 1 auto; max-width: 380px; min-width: 70px; display: grid; gap: 4px; align-items: center; }
+.la-waves { width: 40%; max-width: 110px; margin: 0 auto; fill: none; stroke: rgb(var(--ge)); stroke-width: 3; stroke-linecap: round; }
+.la-waves path { opacity: .25; animation: wave 2.4s ease-in-out infinite; filter: drop-shadow(0 0 5px rgba(var(--ge), .8)); }
+.la-waves path:nth-child(2) { animation-delay: .25s; } .la-waves path:nth-child(3) { animation-delay: .5s; }
+.la-waves circle { fill: rgb(var(--ge)); stroke: none; }
+@keyframes wave { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+.la-wire { width: 100%; height: 24px; overflow: visible; }
+.la-wire path { fill: none; stroke: rgba(var(--ge), .5); stroke-width: 2; stroke-dasharray: 3 8; stroke-linecap: round; }
+.la-wire .pk { fill: #fff; filter: drop-shadow(0 0 6px rgb(var(--ge))) drop-shadow(0 0 14px rgb(var(--gm))); }
+
+
+@media (max-width: 560px) { .la-link { min-width: 40px; } .la-waves { width: 60%; } }
+@media (prefers-reduced-motion: reduce) { .la-finger, .la-cursor { left: 58%; top: 78%; } }
