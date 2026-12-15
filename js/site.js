@@ -271,4 +271,16 @@
       anim.oncancel = () => { anim = null; };
     });
   }
+  // ------------------------------------------------------------ links the seller can change (installer, Quick Start, WhatsApp)
+  // The buttons are hidden until the seller's order page says that link is set. The address of that page is in the head.
+  const needing = $$('[data-need], [data-without]'), api = $('meta[name="orders-api"]');
+  if (needing.length && api && window.fetch) {
+    fetch(api.content + '/api/config').then(r => r.json()).then(c => {
+      const links = (c && c.links) || {};
+      for (const n of needing) {
+        if (n.dataset.need && links[n.dataset.need]) n.classList.add('have');
+        if (n.dataset.without && !links[n.dataset.without]) n.classList.add('lack');
+      }
+    }).catch(() => { for (const n of needing) if (n.dataset.without) n.classList.add('lack'); });
+  }
 })();

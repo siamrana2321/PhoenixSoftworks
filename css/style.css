@@ -545,3 +545,6 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
   .plan.best .amount { font-size: 64px; }
   footer .wrap { flex-direction: column; align-items: flex-start; }
 }
+
+/* buttons that appear only when the seller has set that link in their Telegram app (installer, Quick Start, WhatsApp) */
+html.js [data-need]:not(.have), html.js [data-without]:not(.lack) { display: none !important; }

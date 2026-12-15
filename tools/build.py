@@ -11,8 +11,20 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # change these if the site moves or the page is renamed
 ADDRESS = "https://siamrana2321.github.io/PhoenixSoftworks/"  # where GitHub Pages will serve it
-PAGE = "https://www.facebook.com/PhoenixSoftworksOfficial"
-MESSAGE = "https://m.me/PhoenixSoftworksOfficial"
+
+# The seller's order page (a free Cloudflare Worker). Every link on this site that the seller may want to change
+# goes through its /go/ addresses (installer, Quick Start, Facebook, Messenger, WhatsApp). The seller changes
+# them in their Telegram app, and this site follows at once: nothing here needs editing or building again.
+WORKER = "https://palmcursor-orders.siamrana-recovery2321.workers.dev"
+ORDER = WORKER + "/order"
+
+
+def go(name):
+    return f"{WORKER}/go/{name}"
+
+
+PAGE = go("facebook")
+MESSAGE = go("messenger")
 TERMS_SOURCE = ROOT / "tools" / "palmcursor-terms.txt"  # a copy of PalmCursor's EULA.txt
 
 # The site is in English only. The Bangla words are kept beside the English ones in t(...);
@@ -47,6 +59,7 @@ ICONS = {
     "mouse": "M12 3a5 5 0 0 1 5 5v8a5 5 0 0 1-10 0V8a5 5 0 0 1 5-5zM12 7v4",
     "facebook": "M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z",
     "arrow": "M5 12h14M13 6l6 6-6 6",
+    "download": "M12 4v11M7.5 10.5L12 15l4.500-4.500M5 19h14",
 }
 
 
@@ -60,6 +73,7 @@ def page(name, title, description, body, current="", root=""):
         return f'<a href="{root}{href}"{mark}>{t(en, bn)}</a>'
 
     nav = "".join((link("index.html#products", "Software", "সফটওয়্যার", "products"),
+                   link("get.html", "Download", "ডাউনলোড", "get"),
                    link("index.html#how", "How to buy", "কীভাবে কিনবেন", "how"),
                    link("index.html#contact", "Contact", "যোগাযোগ", "contact")))
     switch = '<button class="lang" type="button">বাংলা</button>' if BANGLA else ""
@@ -72,6 +86,7 @@ def page(name, title, description, body, current="", root=""):
 <title>{title}</title>
 <meta name="description" content="{description}">
 <meta name="theme-color" content="#070919">
+<meta name="orders-api" content="{WORKER}">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="{address}">
 <meta property="og:type" content="website">
@@ -101,7 +116,7 @@ def page(name, title, description, body, current="", root=""):
     <nav class="main" id="nav" aria-label="Main">
       {nav}
       {switch}
-      <a class="btn btn-main btn-small" href="{MESSAGE}" rel="noopener">{t("Message us", "মেসেজ করুন")}</a>
+      <a class="btn btn-main btn-small" href="{ORDER}" rel="noopener">{t("Order now", "অর্ডার করুন")}</a>
     </nav>
   </div>
 </header>
@@ -116,6 +131,7 @@ def page(name, title, description, body, current="", root=""):
     </div>
     <nav aria-label="Footer">
       <a href="{root}index.html#products">{t("Software", "সফটওয়্যার")}</a>
+      <a href="{root}get.html">{t("Download", "ডাউনলোড")}</a>
       <a href="{root}terms.html">{t("Terms", "শর্তাবলি")}</a>
       <a href="{root}privacy.html">{t("Privacy", "গোপনীয়তা")}</a>
       <a href="{PAGE}" rel="noopener">Facebook</a>
@@ -134,14 +150,19 @@ def head(kicker_en, kicker_bn, title, lead="", align=""):
     return f'<div class="head {align} reveal"><p class="kicker">{t(kicker_en, kicker_bn)}</p><h2>{title}</h2>{lead}</div>'
 
 
-def cta(title, text, primary, secondary):
+def whatsapp_button(cls="btn btn-line"):
+    return f'<a class="{cls}" href="{go("whatsapp")}" data-need="whatsapp" rel="noopener">{icon("phone")}WhatsApp</a>'
+
+
+def cta(title, text):
     return f"""<section class="cta-band" id="contact"><div class="wrap"><div class="cta reveal reveal-scale">
 <span class="cta-glow" aria-hidden="true"></span>
 <span class="emblem" aria-hidden="true"><i class="halo"></i><img src="assets/phoenix-small.webp" alt="" width="120" height="121" loading="lazy"></span>
 <h2>{title}</h2><p>{text}</p>
 <div class="actions">
-  <a class="btn btn-main" href="{MESSAGE}" rel="noopener">{icon("chat")}{primary}</a>
-  <a class="btn btn-line" href="{PAGE}" rel="noopener">{icon("facebook")}{secondary}</a>
+  <a class="btn btn-main" href="{ORDER}" rel="noopener">{icon("tag")}{t("Order online", "অনলাইনে অর্ডার করুন")}</a>
+  <a class="btn btn-line" href="{MESSAGE}" rel="noopener">{icon("chat")}{t("Message us", "মেসেজ করুন")}</a>
+  {whatsapp_button()}
 </div></div></div></section>"""
 
 
@@ -193,11 +214,11 @@ def hero():
     <div class="copy">
       <h1 class="wordmark-block"><span class="wordmark">PHOENI<i>X</i></span><span class="subword">SOFTWORKS</span></h1>
       <p class="tagline">Software That Works for You</p>
-      <p class="lead">{t("Practical software for your Windows PC, made in Bangladesh. Try it free, buy by message, and get help in Bangla or English.",
-                        "আপনার Windows PC-র জন্য কাজের সফটওয়্যার, বাংলাদেশে তৈরি। আগে ফ্রি চালান, মেসেজ করে কিনুন, বাংলা বা ইংরেজিতে সহায়তা নিন।")}</p>
+      <p class="lead">{t("Practical software for your Windows PC, made in Bangladesh. Try it free, order online, and get help in Bangla or English.",
+                        "আপনার Windows PC-র জন্য কাজের সফটওয়্যার, বাংলাদেশে তৈরি। আগে ফ্রি চালান, অনলাইনে অর্ডার করুন, বাংলা বা ইংরেজিতে সহায়তা নিন।")}</p>
       <div class="actions">
         <a class="btn btn-main" href="#products">{t("See our software", "আমাদের সফটওয়্যার দেখুন")}</a>
-        <a class="btn btn-line" href="{MESSAGE}" rel="noopener">{icon("chat")}{t("Message us", "মেসেজ করুন")}</a>
+        <a class="btn btn-line" href="get.html">{icon("download")}{t("Download free trial", "ফ্রি ট্রায়াল ডাউনলোড")}</a>
       </div>
     </div>
   </div>
@@ -251,10 +272,10 @@ def home():
                 ("tag", t("Clear prices", "পরিষ্কার দাম"), t("The price and the licence period are written down before you buy.", "কেনার আগেই দাম ও মেয়াদ লেখা থাকে।")),
                 ("chat", t("Help by message", "মেসেজে সহায়তা"), t("Ask us in Bangla or English on Facebook.", "Facebook-এ বাংলা বা ইংরেজিতে জিজ্ঞেস করুন।")),
                 ("shield", t("Your data stays yours", "আপনার ডাটা আপনারই"), t("PalmCursor works on your own Wi-Fi and sends nothing to us.", "PalmCursor আপনার নিজের Wi-Fi-তে চলে, আমাদের কাছে কিছু পাঠায় না।")))
-    buying = ((t("Message us", "মেসেজ করুন"), t("Tell us which software you want to try.", "কোন সফটওয়্যারটি চান জানান।")),
-              (t("Try it free", "ফ্রি চালিয়ে দেখুন"), t("We send the download. Use the free trial first.", "আমরা ডাউনলোড লিংক পাঠাই। আগে ফ্রি ট্রায়াল করুন।")),
-              (t("Pay when happy", "পছন্দ হলে পেমেন্ট"), t("Send your Device ID and pay by mobile banking.", "Device ID পাঠান এবং মোবাইল ব্যাংকিং-এ পেমেন্ট করুন।")),
-              (t("Get your key", "লাইসেন্স কী নিন"), t("Paste the key into the program. Done.", "কী-টি সফটওয়্যারে বসান। ব্যস।")))
+    buying = ((t("Download and try it", "ডাউনলোড করে ফ্রি চালান"), t("Get the installer from our Download page. The free trial lasts one day.", "Download পেজ থেকে ইনস্টলার নিন। ফ্রি ট্রায়াল এক দিনের।")),
+              (t("Order online", "অনলাইনে অর্ডার করুন"), t("Fill in the order form with your Device ID and pay by bKash or Nagad.", "অর্ডার ফর্মে আপনার Device ID দিন এবং bKash বা Nagad-এ পেমেন্ট করুন।")),
+              (t("We check, you get your key", "যাচাই শেষে কী পাবেন"), t("When your payment is checked, your key appears on your order page.", "পেমেন্ট যাচাই হলে আপনার কী অর্ডার পেজে দেখা যাবে।")),
+              (t("Paste the key. Done.", "কী বসান। ব্যস।"), t("Paste the key into the program and press Activate.", "কী-টি সফটওয়্যারে বসিয়ে Activate চাপুন।")))
     body = f"""
 {hero()}
 
@@ -285,11 +306,10 @@ def home():
     {steps(buying)}
   </div>
 </section>
-{cta(t("Have a question?", "কোনো প্রশ্ন আছে?"), t("Send us a message on Facebook. We are happy to help.", "Facebook-এ মেসেজ করুন। আমরা সাহায্য করব।"),
-     t("Send a message", "মেসেজ পাঠান"), t("Visit our page", "আমাদের পেজ দেখুন"))}
+{cta(t("Ready to start?", "শুরু করতে প্রস্তুত?"), t("Order online any time, or message us on Facebook. We are happy to help.", "যেকোনো সময় অনলাইনে অর্ডার করুন, অথবা Facebook-এ মেসেজ করুন। আমরা সাহায্য করব।"))}
 """
     return page("index.html", "Phoenix Softworks: Software That Works for You",
-                "Practical Windows software from Bangladesh. Try free, buy by message. Our first product, PalmCursor, turns your phone into your PC's mouse and keyboard.",
+                "Practical Windows software from Bangladesh. Try free, order online. Our first product, PalmCursor, turns your phone into your PC's mouse and keyboard.",
                 body)
 
 
@@ -315,18 +335,23 @@ def palmcursor():
         ("The phone says the connection is not private. Is that normal?", "ফোনে “connection is not private” দেখাচ্ছে, স্বাভাবিক?",
          "Yes, the first time. Your own PC makes the certificate. Tap Advanced, then Proceed. You can compare the security code shown on the PC.", "হ্যাঁ, প্রথমবার। সার্টিফিকেটটি আপনার PC নিজেই তৈরি করে। Advanced → Proceed চাপুন। PC-তে দেখানো security code মিলিয়ে নিতে পারেন।"),
         ("Windows says it protected my PC. What do I do?", "Windows “protected your PC” দেখাচ্ছে?",
-         "The installer is not signed with a paid certificate yet, so Windows may warn. If you got the file from us, choose More info, then Run anyway.", "ইনস্টলারটি এখনো পেইড সার্টিফিকেটে সাইন করা নয়, তাই Windows সতর্ক করতে পারে। ফাইলটি আমাদের থেকে পেলে More info → Run anyway দিন।"),
+         "The installer is not signed with a paid certificate yet, so Windows may warn. If you got the file from our Download page or from us, choose More info, then Run anyway.", "ইনস্টলারটি এখনো পেইড সার্টিফিকেটে সাইন করা নয়, তাই Windows সতর্ক করতে পারে। ফাইলটি আমাদের Download পেজ বা আমাদের থেকে পেলে More info → Run anyway দিন।"),
         ("Can I install it on the phone as an app?", "ফোনে অ্যাপ হিসেবে ইনস্টল করা যায়?",
          "You can add it to the home screen as a shortcut. The browser does not offer a full install.", "Home screen-এ শর্টকাট রাখতে পারবেন। পূর্ণ ইনস্টল ব্রাউজার দেয় না।"),
         ("I changed my PC or reinstalled Windows.", "PC বদলেছি বা Windows নতুন করে দিয়েছি।",
-         "Send us the new Device ID. We move your licence; the end date stays the same.", "নতুন Device ID পাঠান। আমরা লাইসেন্স সরিয়ে দেব, মেয়াদ একই থাকবে।"),
+         "On the order page choose New PC, then enter your licence number and the new Device ID. It is free and the end date stays the same.", "অর্ডার পেজে New PC বেছে নিন, লাইসেন্স নম্বর ও নতুন Device ID দিন। টাকা লাগে না, মেয়াদ একই থাকে।"),
+        ("How do I renew?", "কীভাবে রিনিউ করব?",
+         "On the order page choose Renewal and enter your licence number and Device ID. Renewing early loses no time.", "অর্ডার পেজে Renewal বেছে নিন, লাইসেন্স নম্বর ও Device ID দিন। শেষ হওয়ার আগে রিনিউ করলে সময় নষ্ট হয় না।"),
         ("Can I get a refund?", "টাকা ফেরত পাওয়া যায়?",
          "Please use the free trial first. After a key is delivered, payment is not refunded unless the key cannot be made to work on your PC or the law requires it.", "আগে ফ্রি ট্রায়াল করে নিন। কী দেওয়ার পর টাকা ফেরত হয় না, যদি না কী আপনার PC-তে চালানো অসম্ভব হয় বা আইনে প্রয়োজন হয়।"),
     )
-    setup = ((t("Install on the PC", "PC-তে ইনস্টল করুন"), t("Run the setup file we send and press Install.", "আমাদের পাঠানো ফাইলটি চালিয়ে Install চাপুন।")),
+    setup = ((t("Install on the PC", "PC-তে ইনস্টল করুন"), t("Download the setup file from our Download page, run it and press Install.", "Download পেজ থেকে ফাইলটি নিয়ে চালান এবং Install চাপুন।")),
              (t("Open the address", "ঠিকানাটি খুলুন"), t("On the same Wi-Fi, type the address the PC shows into Chrome.", "একই Wi-Fi-তে, PC-তে দেখানো ঠিকানাটি Chrome-এ লিখুন।")),
              (t("Enter the PIN", "PIN দিন"), t("Type the PIN from the PC. Your phone is now the remote.", "PC-র PIN দিন। ফোনই এখন রিমোট।")))
-    buy = f'<a class="btn {{0}}" href="{MESSAGE}" rel="noopener">{{1}}</a>'
+
+    def buy(cls, label, href=ORDER):
+        return f'<a class="btn {cls}" href="{href}" rel="noopener">{label}</a>'
+
     gallery = "".join(
         f'<figure class="reveal reveal-scale"><a href="assets/palmcursor/{f}.png" aria-label="{en}: open the full picture">{phone_shot(f, "Phone screen: " + en)}</a><figcaption>{t(en, bn)}</figcaption></figure>'
         for f, en, bn in shots)
@@ -340,7 +365,7 @@ def palmcursor():
       <p class="lead">{t("Watching a film and tired of getting up? Control your PC from the sofa with the Android phone in your hand. No app to install on the phone.",
                         "মুভি দেখতে দেখতে বারবার উঠতে হচ্ছে? হাতের Android ফোন দিয়েই সোফা থেকে PC চালান। ফোনে কোনো অ্যাপ ইনস্টল লাগে না।")}</p>
       <div class="actions">
-        {buy.format("btn-main", icon("chat") + t("Get the free trial", "ফ্রি ট্রায়াল নিন"))}
+        {buy("btn-main", icon("download") + t("Get the free trial", "ফ্রি ট্রায়াল নিন"), "get.html")}
         <a class="btn btn-line" href="#video">{icon("play")}{t("Watch the video", "ভিডিও দেখুন")}</a>
       </div>
     </div>
@@ -403,7 +428,7 @@ def palmcursor():
       <article class="plan reveal reveal-scale">
         <h3>{t("Free trial", "ফ্রি ট্রায়াল")}</h3><p class="amount">৳0</p>
         <ul><li>{t("One day, once per PC", "এক দিন, প্রতি PC-তে একবার")}</li><li>{t("Touchpad, keyboard and media", "টাচপ্যাড, কীবোর্ড ও মিডিয়া")}</li><li>{t("Screen view, clipboard and power are locked", "স্ক্রিন, ক্লিপবোর্ড ও পাওয়ার বন্ধ")}</li></ul>
-        {buy.format("btn-line", t("Ask for the trial", "ট্রায়াল চান"))}
+        {buy("btn-line", t("Get the free trial", "ফ্রি ট্রায়াল নিন"), "get.html")}
       </article>
       <article class="plan best reveal reveal-scale">
         <p class="badge"><span class="launch-only">{t("Launch offer: 50% off", "লঞ্চ অফার: ৫০% ছাড়")}</span><span class="after-only">{t("Best value", "সবচেয়ে সাশ্রয়ী")}</span></p>
@@ -414,12 +439,12 @@ def palmcursor():
           <li class="launch-only">{t("First year, until 31 January 2027", "প্রথম বছর, ৩১ জানুয়ারি ২০২৭ পর্যন্ত")}</li>
           <li>{t("Renewal ৳699 a year", "রিনিউ ৳৬৯৯ / বছর")}</li><li>{t("All features", "সব ফিচার")}</li>
         </ul>
-        {buy.format("btn-main", t("Buy one year", "এক বছরেরটি নিন"))}
+        {buy("btn-main", t("Order one year", "এক বছরেরটি অর্ডার করুন"))}
       </article>
       <article class="plan reveal reveal-scale">
         <h3>{t("Monthly", "মাসিক")}</h3><p class="amount">{t("৳99", "৳৯৯")}</p>
         <ul><li>{t("30 days", "৩০ দিন")}</li><li>{t("All features", "সব ফিচার")}</li><li>{t("A new key each month", "প্রতি মাসে নতুন কী")}</li></ul>
-        {buy.format("btn-line", t("Buy one month", "এক মাসেরটি নিন"))}
+        {buy("btn-line", t("Order one month", "এক মাসেরটি অর্ডার করুন"))}
       </article>
     </div>
   </div>
@@ -431,8 +456,7 @@ def palmcursor():
     <div class="faq">{"".join(f'<details class="reveal"><summary>{t(q, qb)}</summary><p>{t(a, ab)}</p></details>' for q, qb, a, ab in faq)}</div>
   </div>
 </section>
-{cta(t("Try PalmCursor free for a day", "এক দিন ফ্রি চালিয়ে দেখুন"), t("Message us and we will send the download.", "মেসেজ করুন, আমরা ডাউনলোড লিংক পাঠিয়ে দেব।"),
-     t("Message us", "মেসেজ করুন"), t("Visit our page", "আমাদের পেজ দেখুন"))}
+{cta(t("Try PalmCursor free for a day", "এক দিন ফ্রি চালিয়ে দেখুন"), t("Download it, try it for a day, and order a licence when you are happy.", "ডাউনলোড করে এক দিন চালান, পছন্দ হলে লাইসেন্স অর্ডার করুন।"))}
 """
     return page("palmcursor.html", "PalmCursor: your phone is your PC's mouse and keyboard",
                 "Control a Windows 10 or 11 PC from an Android phone on the same Wi-Fi: touchpad, Bangla and English typing, screen view and more. Free 1-day trial.",
@@ -444,6 +468,36 @@ def palmcursor():
 def doc_page(title, intro, inner):
     return f"""<section class="doc-hero"><span class="glow g1"></span><div class="wrap doc"><h1>{title}</h1><p class="lead">{intro}</p></div></section>
 <section class="doc-body"><div class="wrap doc">{inner}</div></section>"""
+
+
+def get():
+    body = doc_page(t("Get PalmCursor", "PalmCursor নিন"),
+                    t("Download it, try it free for a day, and order a licence when you are happy.", "ডাউনলোড করে এক দিন ফ্রি চালান, পছন্দ হলে লাইসেন্স অর্ডার করুন।"), f"""
+<h2>{t("1. Download", "১. ডাউনলোড")}</h2>
+<p>{t("PalmCursor is for Windows 10 and 11. Your phone only needs the Chrome browser, and both must be on the same Wi-Fi.", "PalmCursor Windows 10 ও 11-এর জন্য। ফোনে শুধু Chrome ব্রাউজার লাগে, আর দুটোই একই Wi-Fi-তে থাকতে হবে।")}</p>
+<div class="actions">
+  <a class="btn btn-main" href="{go("installer")}" data-need="installer" rel="noopener">{icon("download")}{t("Download the installer", "ইনস্টলার ডাউনলোড")}</a>
+  <a class="btn btn-line" href="{go("guide")}" data-need="guide" rel="noopener">{t("Quick Start guide (PDF)", "দ্রুত গাইড (PDF)")}</a>
+  <a class="btn btn-main" href="{MESSAGE}" data-without="installer" rel="noopener">{icon("chat")}{t("Ask us for the download link", "ডাউনলোড লিংক চান")}</a>
+</div>
+<h2>{t("2. Install and try it for one day", "২. ইনস্টল করে এক দিন চালান")}</h2>
+<p>{t("Run the file, accept the terms and press Install. The free trial lasts one day on each PC. Screen view, clipboard and power are locked during the trial.", "ফাইলটি চালান, শর্তাবলি মেনে Install চাপুন। প্রতিটি PC-তে ফ্রি ট্রায়াল এক দিনের। ট্রায়ালে স্ক্রিন, ক্লিপবোর্ড ও পাওয়ার বন্ধ থাকে।")}</p>
+<p>{t("Windows may say “Windows protected your PC”, and Chrome on the phone may say “Your connection is not private”. Both are normal. We have not bought a paid certificate yet, and your own PC makes the phone connection’s certificate. Choose More info, then Run anyway on the PC, and Advanced, then Proceed on the phone. The Quick Start guide shows both with pictures. Only use the installer from this page or from us.", "Windows “protected your PC” এবং ফোনের Chrome “Your connection is not private” দেখাতে পারে। দুটোই স্বাভাবিক। আমরা এখনো পেইড সার্টিফিকেট কিনিনি, আর ফোনের সংযোগের সার্টিফিকেট আপনার PC নিজেই বানায়। PC-তে More info → Run anyway এবং ফোনে Advanced → Proceed চাপুন। Quick Start গাইডে ছবিসহ দেখানো আছে। ইনস্টলার শুধু এই পেজ বা আমাদের থেকে নিন।")}</p>
+<h2>{t("3. Order a licence", "৩. লাইসেন্স অর্ডার করুন")}</h2>
+<p>{t("Copy the Device ID from PalmCursor’s Licence page, open the order page, fill in the form and pay by bKash or Nagad (Send Money). You get an order code. After we check your payment, your key appears on your order page.", "PalmCursor-এর Licence পেজ থেকে Device ID কপি করুন, অর্ডার পেজে ফর্ম পূরণ করে bKash বা Nagad-এ (Send Money) পেমেন্ট করুন। একটি অর্ডার কোড পাবেন। পেমেন্ট যাচাই হলে আপনার কী অর্ডার পেজে দেখা যাবে।")}</p>
+<div class="actions"><a class="btn btn-main" href="{ORDER}" rel="noopener">{icon("tag")}{t("Order online", "অনলাইনে অর্ডার করুন")}</a></div>
+<h2>{t("4. Paste the key", "৪. কী বসান")}</h2>
+<p>{t("Copy the whole key, paste it into PalmCursor’s Licence page and press Activate. Save your licence number: you need it to renew or to move to a new PC.", "পুরো কী কপি করে PalmCursor-এর Licence পেজে বসিয়ে Activate চাপুন। লাইসেন্স নম্বর লিখে রাখুন: রিনিউ বা নতুন PC-র সময় লাগবে।")}</p>
+<h2>{t("Renew, or move to a new PC", "রিনিউ বা নতুন PC")}</h2>
+<p>{t("Use the same order page. Choose Renewal to add time, or New PC to move your licence (free, same end date). Enter your licence number and Device ID.", "একই অর্ডার পেজ ব্যবহার করুন। সময় বাড়াতে Renewal, PC বদলালে New PC (টাকা লাগে না, মেয়াদ একই)। লাইসেন্স নম্বর ও Device ID দিন।")}</p>
+<h2>{t("Need help?", "সাহায্য লাগবে?")}</h2>
+<p>{t("Message us in Bangla or English.", "বাংলা বা ইংরেজিতে মেসেজ করুন।")}</p>
+<div class="actions">
+  <a class="btn btn-line" href="{MESSAGE}" rel="noopener">{icon("chat")}{t("Message us on Facebook", "Facebook-এ মেসেজ করুন")}</a>
+  {whatsapp_button()}
+</div>""")
+    return page("get.html", "Download PalmCursor · Phoenix Softworks",
+                "Download PalmCursor for Windows 10 and 11, try it free for a day, then order a licence online.", body, "get")
 
 
 def terms():
@@ -469,13 +523,16 @@ def terms():
 
 def privacy():
     choice = " If you choose Bangla or English, your browser remembers that choice on your own device." if BANGLA else ""
-    body = doc_page("Privacy", "Last updated: 14 December 2026.", f"""
+    body = doc_page("Privacy", "Last updated: 15 December 2026.", f"""
 <h2>This website</h2>
 <p>This site has no accounts, forms, advertising, analytics or cookies.{choice}</p>
 <p>The site is hosted by GitHub Pages. GitHub records the IP address of visitors for security, under GitHub's own privacy statement.</p>
+<p>The Download and contact buttons look up our current links from our own order page, which is hosted by Cloudflare. Nothing about you is sent with that request, apart from what any web request carries, such as your IP address.</p>
 <h2>PalmCursor, the software</h2>
 <p>PalmCursor works on your own network. It does not send your screen, clipboard, typing or any other data to us, and it has no advertising or tracking. What it keeps is stored on your PC: your settings and PIN, the names of approved phones, an activity log, its certificate, your licence key and the date your trial started. The <a href="terms.html">terms</a> give the full list.</p>
-<h2>When you buy</h2>
+<h2>When you order</h2>
+<p>Our order page asks for your name, mobile number, Gmail address, Device ID and, for a paid order, how you paid, the number you paid from, the Transaction ID and the amount. It is hosted by Cloudflare. We see new orders in a private Telegram chat that only we can open (it shows your name, the plan, the amount and the payment details, and we can look up your contact details there). We keep this to check your payment, make your key, renew and support your licence, and keep business records.</p>
+<h2>How long we keep it, and who sees it</h2>
 <p>We keep your name, contact details, Device ID and payment reference to deliver, renew and support your licence and to keep business records. We do not sell this information, and disclose it only where the law requires. You may ask us to see, correct or delete it, subject to records the law requires us to keep.</p>
 <h2>Messages</h2>
 <p>When you message our Facebook page, Meta handles the message under its own privacy policy.</p>
@@ -494,13 +551,13 @@ def not_found():
 
 
 def main():
-    for name, make in (("index.html", home), ("palmcursor.html", palmcursor), ("terms.html", terms),
+    for name, make in (("index.html", home), ("palmcursor.html", palmcursor), ("get.html", get), ("terms.html", terms),
                        ("privacy.html", privacy), ("404.html", not_found)):
         (ROOT / name).write_text(make(), encoding="utf-8", newline="\n")
         print("wrote", name)
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"  <url><loc>{ADDRESS}{p}</loc></url>\n" for p in ("", "palmcursor.html", "terms.html", "privacy.html"))
+        + "".join(f"  <url><loc>{ADDRESS}{p}</loc></url>\n" for p in ("", "palmcursor.html", "get.html", "terms.html", "privacy.html"))
         + "</urlset>\n", encoding="utf-8", newline="\n")
 
 

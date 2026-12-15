@@ -7,9 +7,27 @@ The site is in English only.
 |---|---|
 | `index.html` | the company and its software |
 | `palmcursor.html` | the product page: video, features, screens, prices, questions |
+| `get.html` | Download: the installer, the Quick Start guide, the free-trial steps, the Windows and Chrome warnings explained, how to order, renew or move to a new PC |
 | `terms.html` | PalmCursor's terms (from `tools/palmcursor-terms.txt`) |
 | `privacy.html` | what the site and the software do with information |
 | `404.html` | shown for a missing address |
+
+## Orders, downloads and contact buttons
+
+The site takes no orders or payments itself (GitHub Pages does not allow that). **Order now** buttons open the
+order page on the owner's Cloudflare Worker. The links the owner may want to change (the installer on Google Drive,
+the Quick Start PDF, the Facebook page, Messenger and WhatsApp) are **not written into the pages**. Every such button
+points at a short address on the Worker, such as `…workers.dev/go/installer`, and the Worker sends the visitor to the
+link the owner has saved in their Telegram app (Today → Your links). So a link is changed in Telegram, and the site
+follows at once: nothing here needs editing, building or pushing.
+
+- `WORKER` near the top of `tools/build.py` is the Worker's address. `go("installer")` makes its `/go/` links.
+- The **Download** buttons (installer, Quick Start) and the **WhatsApp** buttons are marked `data-need="…"`. They stay
+  hidden until the Worker's `/api/config` says that link is set (`js/site.js` asks it, and the CSS rule at the end of
+  `css/style.css` hides the others). A button marked `data-without="installer"` ("Ask us for the download link")
+  shows while the installer link is not set.
+- Prices and the launch offer on the pages are still written here (they switch by date); change them in `tools/build.py`.
+- The privacy page says what the order page collects. Keep it true if the order form changes.
 
 ## Change something
 
@@ -26,7 +44,7 @@ that you can bring back the language switch later: set `BANGLA = True` near the 
 | Folder | What it holds |
 |---|---|
 | `css/style.css` | the design: colours, type, spacing, device frames, motion |
-| `js/site.js` | the phone menu, the header, entrances on scroll, the embers, mouse movement, the picture viewer, the opening answers, the launch price date |
+| `js/site.js` | the phone menu, the header, entrances on scroll, the embers, mouse movement, the picture viewer, the opening answers, the launch price date, and showing the Download and WhatsApp buttons when the owner has set those links |
 | `fonts/` | Montserrat (headings) and DM Sans (text), trimmed to Latin letters, with their licences (SIL Open Font Licence) |
 | `assets/` | pictures. The phoenix (`phoenix.webp`, `phoenix-small.webp`, `emblem.svg`, `favicon.png`, `apple-touch-icon.png`) is made from your artwork by `tools/phoenix_art.py`; `logo.png` and `mark.webp` from the round logo by `tools/brand_art.py`; `og.png` by `tools/make_art.py` |
 | `tools/brand/` | your original logo and Facebook cover |
