@@ -90,7 +90,7 @@ nav.main a:not(.btn):hover::after, nav.main a[aria-current="page"]::after { tran
 .btn-line:hover { box-shadow: 0 0 28px -6px rgba(168,85,247,.65); }
 .btn svg.arrow { transition: translate .3s var(--ease); }
 .btn:hover svg.arrow { translate: 3px 0; }
-.btn-small { min-height: 42px; padding: 0 18px; font-size: 14px; }
+.btn-small { min-height: 44px; padding: 0 18px; font-size: 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
 svg.i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; width: 24px; height: 24px; flex: none; }
@@ -548,3 +548,7 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
 
 /* buttons that appear only when the seller has set that link in their Telegram app (installer, Quick Start, WhatsApp) */
 html.js [data-need]:not(.have), html.js [data-without]:not(.lack) { display: none !important; }
+.product-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+.small { font-size: 14px; color: var(--muted); }
+/* a comfortable touch size (44 px) without moving anything: the clickable area of a menu or footer link grows */
+nav.main a:not(.btn)::before, footer nav a::before { content: ""; position: absolute; inset: -5px -8px; }

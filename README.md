@@ -7,12 +7,22 @@ The site is in English only.
 |---|---|
 | `index.html` | the company and its software |
 | `palmcursor.html` | the product page: video, features, screens, prices, questions |
-| `get.html` | Download: the installer, the Quick Start guide, the free-trial steps, the Windows and Chrome warnings explained, how to order, renew or move to a new PC |
-| `terms.html` | PalmCursor's terms (from `tools/palmcursor-terms.txt`) |
-| `privacy.html` | what the site and the software do with information |
+| `palmcursor-download.html` | PalmCursor's download page: the installer, the Quick Start guide, the free-trial steps, the Windows and Chrome warnings explained, how to order, renew or move to a new PC |
+| `palmcursor-terms.html` | PalmCursor's licence terms (from `tools/palmcursor-terms.txt`, a copy of the program's `EULA.txt`) |
+| `get.html` | only sends visitors on to `palmcursor-download.html` (the old address) |
+| `terms.html` | the company's own **Terms of Use and Sale** (orders, payment, licence keys, trials, refunds, support). Not about one product |
+| `privacy.html` | what the site, the order page and our software do with information |
+| `robots.txt`, `sitemap.xml` | for search engines (written by the build) |
 | `404.html` | shown for a missing address |
 
 ## Orders, downloads and contact buttons
+
+**This is a company site that will hold many products.** The menu is Home, Products, How to buy, Contact. Each
+product gets its **own** pages: `palmcursor.html` (the product), `palmcursor-download.html` (its download) and
+`palmcursor-terms.html` (its licence terms). The company pages (`index.html`, `terms.html`, `privacy.html`) stay
+general. To add a product, copy those three product functions in `tools/build.py`, give them the new product's name
+and pictures, add its card to `products()` and its pages to `PAGES` and `SEARCHABLE`, and give its terms their own
+`tools/<product>-terms.txt`. Download buttons belong to a **product**, never to the company-level menu.
 
 The site takes no orders or payments itself (GitHub Pages does not allow that). **Order now** buttons open the
 order page on the owner's Cloudflare Worker. The links the owner may want to change (the installer on Google Drive,
@@ -22,11 +32,19 @@ link the owner has saved in their Telegram app (Today → Your links). So a link
 follows at once: nothing here needs editing, building or pushing.
 
 - `WORKER` near the top of `tools/build.py` is the Worker's address. `go("installer")` makes its `/go/` links.
+- The **Download the installer** button points at `/go/installer`. When the owner's link is a Google Drive file, the Worker
+  sends the visitor to Drive's direct-download address, so the download **starts by itself** (no Drive page).
+  `/go/installer-page` is the normal Drive page, offered as "open the download page" if the download does not
+  start. Documents (the Quick Start guide) are a **Read** button that opens the Drive page.
 - The **Download** buttons (installer, Quick Start) and the **WhatsApp** buttons are marked `data-need="…"`. They stay
   hidden until the Worker's `/api/config` says that link is set (`js/site.js` asks it, and the CSS rule at the end of
   `css/style.css` hides the others). A button marked `data-without="installer"` ("Ask us for the download link")
   shows while the installer link is not set.
 - Prices and the launch offer on the pages are still written here (they switch by date); change them in `tools/build.py`.
+- The style and script addresses carry a short code from their contents (`css/style.css?v=…`), so a changed file is
+  never served stale from a cache. `build.py` writes it; do not edit it by hand.
+- Search engines: every page has a title, description, canonical address and social tags; the home page has
+  Organization data and the PalmCursor page has SoftwareApplication data (no prices in them, so they cannot go stale).
 - The privacy page says what the order page collects. Keep it true if the order form changes.
 
 ## Change something

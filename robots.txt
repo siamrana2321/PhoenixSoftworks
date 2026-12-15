@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://siamrana2321.github.io/PhoenixSoftworks/sitemap.xml
