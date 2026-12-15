@@ -5,7 +5,10 @@ The site is in English only.
 
 | Page | What it is |
 |---|---|
-| `index.html` | the company and its software |
+| `index.html` | Home: the company, its first product, why us, how to reach us |
+| `products.html` | Products: every product (cards), and a "more on the way" card |
+| `how-to-buy.html` | How to buy: the four steps and what to know before ordering |
+| `contact.html` | Contact: Messenger, WhatsApp (shown when set), the order form |
 | `palmcursor.html` | the product page: video, features, screens, prices, questions |
 | `palmcursor-download.html` | PalmCursor's download page: the installer, the Quick Start guide, the free-trial steps, the Windows and Chrome warnings explained, how to order, renew or move to a new PC |
 | `palmcursor-terms.html` | PalmCursor's licence terms (from `tools/palmcursor-terms.txt`, a copy of the program's `EULA.txt`) |
@@ -17,11 +20,11 @@ The site is in English only.
 
 ## Orders, downloads and contact buttons
 
-**This is a company site that will hold many products.** The menu is Home, Products, How to buy, Contact. Each
+**This is a company site that will hold many products.** The menu is Home, Products, How to buy and a Contact us button, and each is **its own page** (nothing scrolls down a page: the menu always changes the page, and the current one is marked). Product pages show where you are with a breadcrumb (Home › Products › PalmCursor). Every page has a back-to-the-top button (it appears after a few screens), and moving between pages fades instead of flashing (browsers that cannot do that just load the page). Each
 product gets its **own** pages: `palmcursor.html` (the product), `palmcursor-download.html` (its download) and
 `palmcursor-terms.html` (its licence terms). The company pages (`index.html`, `terms.html`, `privacy.html`) stay
 general. To add a product, copy those three product functions in `tools/build.py`, give them the new product's name
-and pictures, add its card to `products()` and its pages to `PAGES` and `SEARCHABLE`, and give its terms their own
+and pictures, add its card to `products()` (it then appears on the Products page and, if it is the only one, on Home) and its pages to `PAGES` and `SEARCHABLE`, and give its terms their own
 `tools/<product>-terms.txt`. Download buttons belong to a **product**, never to the company-level menu.
 
 The site takes no orders or payments itself (GitHub Pages does not allow that). **Order now** buttons open the

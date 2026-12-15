@@ -286,4 +286,16 @@
       }
     }).catch(() => { for (const n of needing) if (n.dataset.without) { n.classList.add('lack'); reveal(n); } });
   }
+
+  // ------------------------------------------------------------ back to the top (appears after the first screens)
+  const toTop = $('.to-top');
+  if (toTop) {
+    const update = () => toTop.classList.toggle('show', scrollY > 700);
+    addEventListener('scroll', update, { passive: true });
+    update();
+    toTop.addEventListener('click', () => {
+      scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+      const brand = $('.brand'); if (brand) brand.focus({ preventScroll: true });   // so a keyboard user starts again from the top
+    });
+  }
 })();
