@@ -10,7 +10,8 @@ The site is in English only.
 | `how-to-buy.html` | How to buy: the four steps and what to know before ordering |
 | `contact.html` | Contact: Messenger, WhatsApp (shown when set), the order form |
 | `palmcursor.html` | the product page: video, features, screens, prices, questions |
-| `palmcursor-download.html` | PalmCursor's download page: the installer, the Quick Start guide, the free-trial steps, the Windows and Chrome warnings explained, how to order, renew or move to a new PC |
+| `palmcursor-download.html` | PalmCursor's download page: the installer, the free-trial steps, the Windows and Chrome warnings explained, how to order, renew or move to a new PC |
+| `palmcursor-quick-start.html` | PalmCursor's Quick Start guide as a page of the site (install, connect, free trial and buying, using it, problems), with a contents bar and an **English / Bangla** switch (`?lang=bn` makes a shareable Bangla link). The two warning screens are drawings in the site's own CSS (`.qs-win`, `.qs-ph`); the rest are real screenshots (`assets/palmcursor/qs-*.png`). It is written in `quick_start()` in `tools/build.py`; every sentence is given in both languages by `bi(en, bn)` |
 | `palmcursor-terms.html` | PalmCursor's licence terms (from `tools/palmcursor-terms.txt`, a copy of the program's `EULA.txt`) |
 | `get.html` | only sends visitors on to `palmcursor-download.html` (the old address) |
 | `terms.html` | the company's own **Terms of Use and Sale** (orders, payment, licence keys, trials, refunds, support). Not about one product |
@@ -22,14 +23,14 @@ The site is in English only.
 
 **This is a company site that will hold many products.** The menu is Home, Products, How to buy and a Contact us button, and each is **its own page** (nothing scrolls down a page: the menu always changes the page, and the current one is marked). Product pages show where you are with a breadcrumb (Home › Products › PalmCursor). Every page has a back-to-the-top button (it appears after a few screens), and moving between pages fades instead of flashing (browsers that cannot do that just load the page). Each
 product gets its **own** pages: `palmcursor.html` (the product), `palmcursor-download.html` (its download) and
-`palmcursor-terms.html` (its licence terms). The company pages (`index.html`, `terms.html`, `privacy.html`) stay
+`palmcursor-quick-start.html` (its guide) and `palmcursor-terms.html` (its licence terms). The company pages (`index.html`, `terms.html`, `privacy.html`) stay
 general. To add a product, copy those three product functions in `tools/build.py`, give them the new product's name
 and pictures, add its card to `products()` (it then appears on the Products page and, if it is the only one, on Home) and its pages to `PAGES` and `SEARCHABLE`, and give its terms their own
 `tools/<product>-terms.txt`. Download buttons belong to a **product**, never to the company-level menu.
 
 The site takes no orders or payments itself (GitHub Pages does not allow that). **Order now** buttons open the
 order page on the owner's Cloudflare Worker. The links the owner may want to change (the installer on Google Drive,
-the Quick Start PDF, the Facebook page, Messenger and WhatsApp) are **not written into the pages**. Every such button
+the Facebook page, Messenger and WhatsApp) are **not written into the pages**. Every such button
 points at a short address on the Worker, such as `…workers.dev/go/installer`, and the Worker sends the visitor to the
 link the owner has saved in their Telegram app (Today → Your links). So a link is changed in Telegram, and the site
 follows at once: nothing here needs editing, building or pushing.
@@ -38,8 +39,8 @@ follows at once: nothing here needs editing, building or pushing.
 - The **Download the installer** button points at `/go/installer`. When the owner's link is a Google Drive file, the Worker
   sends the visitor to Drive's direct-download address, so the download **starts by itself** (no Drive page).
   `/go/installer-page` is the normal Drive page, offered as "open the download page" if the download does not
-  start. Documents (the Quick Start guide) are a **Read** button that opens the Drive page.
-- The **Download** buttons (installer, Quick Start) and the **WhatsApp** buttons are marked `data-need="…"`. They stay
+  start. The **Quick Start guide** is a page of this site (`palmcursor-quick-start.html`), so its **Read** button is a plain link and needs no Worker setting.
+- The **Download** buttons (installer) and the **WhatsApp** buttons are marked `data-need="…"`. They stay
   hidden until the Worker's `/api/config` says that link is set (`js/site.js` asks it, and the CSS rule at the end of
   `css/style.css` hides the others). A button marked `data-without="installer"` ("Ask us for the download link")
   shows while the installer link is not set.
@@ -69,6 +70,13 @@ that you can bring back the language switch later: set `BANGLA = True` near the 
 | `fonts/` | Montserrat (headings) and DM Sans (text), trimmed to Latin letters, with their licences (SIL Open Font Licence) |
 | `assets/` | pictures. The phoenix (`phoenix.webp`, `phoenix-small.webp`, `emblem.svg`, `favicon.png`, `apple-touch-icon.png`) is made from your artwork by `tools/phoenix_art.py`; `logo.png` and `mark.webp` from the round logo by `tools/brand_art.py`; `og.png` by `tools/make_art.py` |
 | `tools/brand/` | your original logo and Facebook cover |
+
+**The look: crisp light, not blurry glow.** The colours are the logo's (night `#070919`, violet, orchid, magenta) with
+the ember gold used only for thin things: the small headings, the rules and the best plan's edge. There are no blurred
+blobs, soft spots or glowing borders. Light is drawn sharply: a medallion, a thin ring and a travelling arc of light
+round the phoenix (`.hero-art`, `.aura`), fine sparks (`.embers`, drawn in `js/site.js`), a hairline rule between
+sections, flat deep surfaces (`--surface`) with a gradient edge (`--edge`). The block at the end of `css/style.css`,
+"majestic", sets this; change `--surface`, `--hair`, `--edge` and `--rule` at its top to adjust the whole site.
 
 Motion is kept gentle and stops completely for visitors whose phone or PC asks for reduced motion
 (everything is then simply shown). Loops also pause when their section is off screen or the tab is

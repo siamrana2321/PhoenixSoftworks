@@ -161,14 +161,8 @@
   if (canvas && !still && canvas.getContext) {
     const ctx = canvas.getContext('2d');
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    const sprite = (rgb) => {                                // one soft dot, drawn once, stamped many times
-      const c = document.createElement('canvas'); c.width = c.height = 32;
-      const g = c.getContext('2d'), grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-      grad.addColorStop(0, `rgba(${rgb},1)`); grad.addColorStop(0.35, `rgba(${rgb},.45)`); grad.addColorStop(1, `rgba(${rgb},0)`);
-      g.fillStyle = grad; g.fillRect(0, 0, 32, 32); return c;
-    };
-    const dots = [sprite('255,196,120'), sprite('214,150,255'), sprite('255,120,210')];
-    const COUNT = innerWidth < 700 ? 24 : 32;
+    const colours = ['255,196,140', '236,190,255', '255,160,225'];   // gold, orchid, rose: fine sparks, never soft blobs
+    const COUNT = innerWidth < 700 ? 18 : 26;
     let W = 0, H = 0;
     const fit = () => {
       const r = canvas.getBoundingClientRect(); W = r.width; H = r.height;
@@ -176,9 +170,9 @@
     };
     const born = (p, fresh) => {
       p.x = Math.random() * W; p.y = fresh ? Math.random() * H : H * (0.8 + Math.random() * 0.25);
-      p.size = 5 + Math.random() * 9; p.vy = 7 + Math.random() * 14;           // px per second, slow
+      p.size = 0.7 + Math.random() * 1.5; p.vy = 9 + Math.random() * 18;           // px per second, slow
       p.sway = 6 + Math.random() * 14; p.phase = Math.random() * 6.28; p.speed = 0.3 + Math.random() * 0.5;
-      p.life = 0; p.span = 9 + Math.random() * 8; p.dot = dots[Math.random() * 3 | 0];
+      p.life = 0; p.span = 8 + Math.random() * 7; p.colour = colours[Math.random() * 3 | 0];
       if (fresh) p.life = Math.random() * p.span;
       return p;
     };
@@ -194,10 +188,11 @@
         p.life += dt; p.y -= p.vy * dt;
         if (p.life > p.span || p.y < -20) born(p, false);
         const k = p.life / p.span;
-        const a = Math.sin(Math.PI * k) * 0.5;                   // fades in and out, never bright
+        const a = Math.sin(Math.PI * k) * 0.85;                  // fades in and out
         ctx.globalAlpha = a;
         const x = p.x + Math.sin(p.phase + p.life * p.speed) * p.sway;
-        ctx.drawImage(p.dot, x - p.size, p.y - p.size, p.size * 2, p.size * 2);
+        ctx.fillStyle = `rgb(${p.colour})`;
+        ctx.beginPath(); ctx.arc(x, p.y, p.size, 0, 6.2832); ctx.fill();
       }
       raf = requestAnimationFrame(loop);
     };
@@ -297,5 +292,24 @@
       scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
       const brand = $('.brand'); if (brand) brand.focus({ preventScroll: true });   // so a keyboard user starts again from the top
     });
+  }
+
+  // ------------------------------------------------------------ the Quick Start: English or Bangla (?lang=bn can be shared), and the contents bar follows the reader
+  const seg = $('.seg');
+  if (seg) {
+    const set = (lang, remember) => {
+      html.dataset.qs = lang;
+      for (const b of $$('button', seg)) b.setAttribute('aria-pressed', b.dataset.qs === lang ? 'true' : 'false');
+      if (remember) { const u = new URL(location.href); if (lang === 'bn') u.searchParams.set('lang', 'bn'); else u.searchParams.delete('lang'); history.replaceState(null, '', u); }
+    };
+    set(new URLSearchParams(location.search).get('lang') === 'bn' ? 'bn' : 'en', false);
+    for (const b of $$('button', seg)) b.addEventListener('click', () => set(b.dataset.qs, true));
+    const links = $$('.qs-toc a'), targets = links.map(a => $(a.getAttribute('href'))).filter(Boolean);
+    if ('IntersectionObserver' in window && targets.length) {
+      const spy = new IntersectionObserver(es => {
+        for (const e of es) if (e.isIntersecting) for (const a of links) a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id);
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      targets.forEach(el => spy.observe(el));
+    }
   }
 })();
