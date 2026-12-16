@@ -1072,3 +1072,18 @@ html:not(.js) .pgrid { display: none; }
   .hero-product .actions { gap: 10px; }
   .hero-product .actions .btn { padding-inline: 20px; }
 }
+
+/* PalmCursor + Phoenix Softworks lockup in the closing band */
+.lockup { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: clamp(18px, 3vw, 34px); margin: 0 auto 28px; }
+.lk-product { display: flex; align-items: center; gap: 14px; }
+.lk-product img { width: 68px; height: 68px; box-shadow: 0 14px 36px rgba(36, 130, 246, .35); border-radius: 18px; }
+.lk-product b { font: 700 clamp(26px, 3.2vw, 34px)/1 var(--display); color: #fff; letter-spacing: -.01em; }
+.lk-rule { width: 1px; height: 58px; background: linear-gradient(transparent, rgba(255, 255, 255, .4), transparent); }
+.lk-maker { display: grid; gap: 9px; justify-items: start; text-align: left; }
+.lk-maker > small { font: 500 12.5px/1 var(--body, inherit); color: #c9bff0; letter-spacing: .02em; }
+.lk-brand img { width: 44px; height: 44px; filter: drop-shadow(0 0 14px rgba(168, 85, 247, .5)); }
+@media (max-width: 600px) {
+  .lockup { flex-direction: column; gap: 18px; }
+  .lk-rule { width: 64px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .4), transparent); }
+  .lk-maker { justify-items: center; text-align: center; }
+}

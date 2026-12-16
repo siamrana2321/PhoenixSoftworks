@@ -241,10 +241,21 @@ def whatsapp_button(cls="btn btn-line"):
     return f'<a class="{cls}" href="{go("whatsapp")}" data-need="whatsapp" rel="noopener">{icon("phone")}WhatsApp</a>'
 
 
-def cta(title, text, order=None):
+def product_lockup():
+    """PalmCursor and Phoenix Softworks logos side by side: shows PalmCursor is a Phoenix Softworks product."""
+    return f"""<div class="lockup">
+  <span class="lk-product"><img src="assets/palmcursor/mark.svg" alt="" width="68" height="68" loading="lazy"><b translate="no">PalmCursor</b></span>
+  <span class="lk-rule" aria-hidden="true"></span>
+  <span class="lk-maker"><small>{t("A product of", "একটি প্রোডাক্ট")}</small>
+    <span class="brand lk-brand" translate="no"><img src="assets/emblem.svg" alt="" width="44" height="44" loading="lazy"><span><b>PHOENI<i>X</i></b><small>SOFTWORKS</small></span></span></span>
+</div>"""
+
+
+def cta(title, text, order=None, lockup=False):
+    top = product_lockup() if lockup else '<span class="emblem" aria-hidden="true"><i class="halo"></i><img src="assets/phoenix-small.webp" alt="" width="120" height="121" loading="lazy"></span>'
     return f"""<section class="cta-band" id="contact"><div class="wrap"><div class="cta reveal reveal-scale">
 <span class="cta-glow" aria-hidden="true"></span>
-<span class="emblem" aria-hidden="true"><i class="halo"></i><img src="assets/phoenix-small.webp" alt="" width="120" height="121" loading="lazy"></span>
+{top}
 <h2>{title}</h2><p>{text}</p>
 <div class="actions">
   <a class="btn btn-main" href="{ORDER}" rel="noopener">{icon("tag")}{order or t("Order PalmCursor", "PalmCursor অর্ডার করুন")}</a>
@@ -745,7 +756,7 @@ def palmcursor():
     <div class="faq two">{"".join(f'<details class="reveal"><summary>{t(q, qb)}</summary><p>{t(a, ab)}</p></details>' for q, qb, a, ab in faq)}</div>
   </div>
 </section>
-{cta(t("Try PalmCursor free for a day", "এক দিন ফ্রি চালিয়ে দেখুন"), t("Download it, try it for a day, and order a licence when you are happy.", "ডাউনলোড করে এক দিন চালান, পছন্দ হলে লাইসেন্স অর্ডার করুন।"))}
+{cta(t("Try PalmCursor free for a day", "এক দিন ফ্রি চালিয়ে দেখুন"), t("Download it, try it for a day, and order a licence when you are happy.", "ডাউনলোড করে এক দিন চালান, পছন্দ হলে লাইসেন্স অর্ডার করুন।"), lockup=True)}
 """
     software = json_ld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PalmCursor",
                         "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11",
