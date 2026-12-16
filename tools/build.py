@@ -152,31 +152,25 @@ def page(name, title, description, body, current="", root="", head_extra="", noi
 </main>
 <footer>
   <div class="wrap foot">
-    <div class="foot-brand">
-      <img src="{root}assets/emblem.svg" alt="" width="48" height="48" loading="lazy">
-      <div translate="no"><b>PHOENI<i>X</i> SOFTWORKS</b><span>Software That Works for You</span></div>
-      <p class="foot-about">{t("Practical software for Windows, made in Bangladesh. A free trial, clear prices and help in Bangla or English.", "Windows-এর জন্য কাজের সফটওয়্যার, বাংলাদেশে তৈরি। ফ্রি ট্রায়াল, পরিষ্কার দাম, বাংলা বা ইংরেজিতে সহায়তা।")}</p>
-    </div>
-    <nav aria-label="{t("Products", "প্রোডাক্ট")}" data-footer-products>
-      <p class="foot-h">{t("Products", "প্রোডাক্ট")}</p>
-      <a href="{root}products/palmcursor.html" translate="no" data-fallback>PalmCursor</a>
-      <a href="{root}products/index.html" data-all>{t("All products", "সব প্রোডাক্ট")}</a>
-    </nav>
-    <nav aria-label="{t("Company", "কোম্পানি")}">
-      <p class="foot-h">{t("Company", "কোম্পানি")}</p>
-      <a href="{root}index.html">{t("Home", "হোম")}</a>
+    <a class="foot-brand" href="{root}index.html" aria-label="Phoenix Softworks, home">
+      <img src="{root}assets/emblem.svg" alt="" width="36" height="36" loading="lazy">
+      <span translate="no"><b>PHOENI<i>X</i> SOFTWORKS</b><small>Software That Works for You</small></span>
+    </a>
+    <nav class="foot-links" aria-label="{t("Company", "কোম্পানি")}">
+      <a href="{root}products/index.html">{t("Products", "প্রোডাক্ট")}</a>
       <a href="{root}index.html#company">{t("About us", "আমাদের সম্পর্কে")}</a>
       <a href="{root}how-to-buy.html">{t("How to buy", "কীভাবে কিনবেন")}</a>
       <a href="{root}contact.html">{t("Contact", "যোগাযোগ")}</a>
       <a href="{PAGE}" rel="noopener">Facebook</a>
     </nav>
-    <nav aria-label="{t("Legal", "আইনি")}">
-      <p class="foot-h">{t("Legal", "আইনি")}</p>
-      <a href="{root}terms.html">{t("Terms of Use and Sale", "ব্যবহার ও বিক্রয়ের শর্তাবলি")}</a>
-      <a href="{root}products/palmcursor-terms.html" translate="no">PalmCursor {t("licence terms", "লাইসেন্স শর্ত")}</a>
-      <a href="{root}privacy.html">{t("Privacy", "গোপনীয়তা")}</a>
-    </nav>
-    <p class="copy">© 2026 Phoenix Softworks. {t("Made in Bangladesh.", "বাংলাদেশে তৈরি।")}</p>
+    <div class="foot-base">
+      <p class="copy">© 2026 Phoenix Softworks. {t("Made in Bangladesh.", "বাংলাদেশে তৈরি।")}</p>
+      <nav class="foot-legal" aria-label="{t("Legal", "আইনি")}">
+        <a href="{root}terms.html">{t("Terms of Use and Sale", "ব্যবহার ও বিক্রয়ের শর্তাবলি")}</a>
+        <a href="{root}products/palmcursor-terms.html" translate="no">PalmCursor {t("licence terms", "লাইসেন্স শর্ত")}</a>
+        <a href="{root}privacy.html">{t("Privacy", "গোপনীয়তা")}</a>
+      </nav>
+    </div>
   </div>
 </footer>
 <button class="to-top" type="button" aria-label="Back to top">{icon("up")}</button>
@@ -777,34 +771,91 @@ def doc_page(title, intro, inner):
 
 
 def palmcursor_download():
-    body = doc_page(t("Download PalmCursor", "PalmCursor ডাউনলোড"),
-                    t("Download it, try it free for a day, and order a licence when you are happy.", "ডাউনলোড করে এক দিন ফ্রি চালান, পছন্দ হলে লাইসেন্স অর্ডার করুন।"), f"""
-<h2>{t("1. Download", "১. ডাউনলোড")}</h2>
-<p>{t("PalmCursor is for Windows 10 and 11. Download the installer on your Windows PC (it is not for your phone). Your phone only needs the Chrome browser, and both must be on the same Wi-Fi.", "PalmCursor Windows 10 ও 11-এর জন্য। ইনস্টলারটি আপনার Windows PC-তে ডাউনলোড করুন (ফোনের জন্য নয়)। ফোনে শুধু Chrome ব্রাউজার লাগে, আর দুটোই একই Wi-Fi-তে থাকতে হবে।")}</p>
-<div class="actions">
-  <a class="btn btn-main" href="{go("installer")}" data-need="installer" rel="noopener">{icon("download")}{t("Download the installer", "ইনস্টলার ডাউনলোড")}</a>
-  <a class="btn btn-line" href="palmcursor-quick-start.html">{icon("book")}{t("Read the Quick Start guide", "দ্রুত গাইড পড়ুন")}</a>
-  <a class="btn btn-main" href="{MESSAGE}" data-without="installer" rel="noopener">{icon("chat")}{t("Ask us for the download link", "ডাউনলোড লিংক চান")}</a>
-</div>
-<p class="small" data-need="installer">{t("The download starts by itself. If it does not,", "ডাউনলোড নিজে থেকে শুরু হয়। না হলে")} <a href="{go("installer-page")}" rel="noopener">{t("open the download page", "ডাউনলোড পেজ খুলুন")}</a>.</p>
-<h2>{t("2. Install and try it for one day", "২. ইনস্টল করে এক দিন চালান")}</h2>
-<p>{t("Run the file, accept the terms and press Install. The free trial lasts one day on each PC. Screen view, clipboard and power are locked during the trial.", "ফাইলটি চালান, শর্তাবলি মেনে Install চাপুন। প্রতিটি PC-তে ফ্রি ট্রায়াল এক দিনের। ট্রায়ালে স্ক্রিন, ক্লিপবোর্ড ও পাওয়ার বন্ধ থাকে।")}</p>
-<p>{t("Windows may say “Windows protected your PC”, and Chrome on the phone may say “Your connection is not private”. Both are normal. We have not bought a paid certificate yet, and your own PC makes the phone connection’s certificate. Choose More info, then Run anyway on the PC, and Advanced, then Proceed on the phone. The <a href=\"palmcursor-quick-start.html#install\">Quick Start guide</a> shows both with pictures. Only use the installer from this page or from us.", "Windows “protected your PC” এবং ফোনের Chrome “Your connection is not private” দেখাতে পারে। দুটোই স্বাভাবিক। আমরা এখনো পেইড সার্টিফিকেট কিনিনি, আর ফোনের সংযোগের সার্টিফিকেট আপনার PC নিজেই বানায়। PC-তে More info → Run anyway এবং ফোনে Advanced → Proceed চাপুন। <a href=\"palmcursor-quick-start.html#install\">Quick Start গাইডে</a> ছবিসহ দেখানো আছে। ইনস্টলার শুধু এই পেজ বা আমাদের থেকে নিন।")}</p>
-<p>{t('By installing PalmCursor you accept its <a href="palmcursor-terms.html">licence terms</a>.', 'PalmCursor ইনস্টল করলে এর <a href="palmcursor-terms.html">লাইসেন্স শর্তাবলি</a> মানতে হবে।')}</p>
-<h2>{t("3. Order a licence", "৩. লাইসেন্স অর্ডার করুন")}</h2>
-<p>{t("Copy the Device ID from PalmCursor’s Licence page, open the order page, fill in the form and pay by bKash or Nagad (Send Money). You get an order code. After we check your payment, your key appears on your order page.", "PalmCursor-এর Licence পেজ থেকে Device ID কপি করুন, অর্ডার পেজে ফর্ম পূরণ করে bKash বা Nagad-এ (Send Money) পেমেন্ট করুন। একটি অর্ডার কোড পাবেন। পেমেন্ট যাচাই হলে আপনার কী অর্ডার পেজে দেখা যাবে।")}</p>
-<div class="actions"><a class="btn btn-main" href="{ORDER}" rel="noopener">{icon("tag")}{t("Order PalmCursor", "PalmCursor অর্ডার করুন")}</a></div>
-<h2>{t("4. Paste the key", "৪. কী বসান")}</h2>
-<p>{t("Copy the whole key, paste it into PalmCursor’s Licence page and press Activate. Save your licence number: you need it to renew or to move to a new PC.", "পুরো কী কপি করে PalmCursor-এর Licence পেজে বসিয়ে Activate চাপুন। লাইসেন্স নম্বর লিখে রাখুন: রিনিউ বা নতুন PC-র সময় লাগবে।")}</p>
-<h2>{t("Renew, or move to a new PC", "রিনিউ বা নতুন PC")}</h2>
-<p>{t("Use the same order page. Choose Renewal to add time, or New PC to move your licence (free, same end date). Enter your licence number and Device ID.", "একই অর্ডার পেজ ব্যবহার করুন। সময় বাড়াতে Renewal, PC বদলালে New PC (টাকা লাগে না, মেয়াদ একই)। লাইসেন্স নম্বর ও Device ID দিন।")}</p>
-<h2>{t("Need help?", "সাহায্য লাগবে?")}</h2>
-<p>{t("Message us in Bangla or English.", "বাংলা বা ইংরেজিতে মেসেজ করুন।")}</p>
-<div class="actions">
-  <a class="btn btn-line" href="{MESSAGE}" rel="noopener">{icon("chat")}{t("Message us on Facebook", "Facebook-এ মেসেজ করুন")}</a>
-  {whatsapp_button()}
-</div>""")
-    body = with_crumbs(body, ((t("Home", "হোম"), "index.html"), (t("Products", "প্রোডাক্ট"), "products.html"), ("PalmCursor", "palmcursor.html"), (t("Download", "ডাউনলোড"), None)))
+    __P0__ = f"""{t("PalmCursor is for Windows 10 and 11. Download the installer on your Windows PC (it is not for your phone). Your phone only needs the Chrome browser, and both must be on the same Wi-Fi.", "PalmCursor Windows 10 ও 11-এর জন্য। ইনস্টলারটি আপনার Windows PC-তে ডাউনলোড করুন (ফোনের জন্য নয়)। ফোনে শুধু Chrome ব্রাউজার লাগে, আর দুটোই একই Wi-Fi-তে থাকতে হবে।")}"""
+    __P1__ = f"""{t("Run the file, accept the terms and press Install. The free trial lasts one day on each PC. Screen view, clipboard and power are locked during the trial.", "ফাইলটি চালান, শর্তাবলি মেনে Install চাপুন। প্রতিটি PC-তে ফ্রি ট্রায়াল এক দিনের। ট্রায়ালে স্ক্রিন, ক্লিপবোর্ড ও পাওয়ার বন্ধ থাকে।")}"""
+    __P2__ = f"""{t("Windows may say “Windows protected your PC”, and Chrome on the phone may say “Your connection is not private”. Both are normal. We have not bought a paid certificate yet, and your own PC makes the phone connection’s certificate. Choose More info, then Run anyway on the PC, and Advanced, then Proceed on the phone. The <a href=\"palmcursor-quick-start.html#install\">Quick Start guide</a> shows both with pictures. Only use the installer from this page or from us.", "Windows “protected your PC” এবং ফোনের Chrome “Your connection is not private” দেখাতে পারে। দুটোই স্বাভাবিক। আমরা এখনো পেইড সার্টিফিকেট কিনিনি, আর ফোনের সংযোগের সার্টিফিকেট আপনার PC নিজেই বানায়। PC-তে More info → Run anyway এবং ফোনে Advanced → Proceed চাপুন। <a href=\"palmcursor-quick-start.html#install\">Quick Start গাইডে</a> ছবিসহ দেখানো আছে। ইনস্টলার শুধু এই পেজ বা আমাদের থেকে নিন।")}"""
+    __P3__ = f"""{t('By installing PalmCursor you accept its <a href="palmcursor-terms.html">licence terms</a>.', 'PalmCursor ইনস্টল করলে এর <a href="palmcursor-terms.html">লাইসেন্স শর্তাবলি</a> মানতে হবে।')}"""
+    __P4__ = f"""{t("Copy the Device ID from PalmCursor’s Licence page, open the order page, fill in the form and pay by bKash or Nagad (Send Money). You get an order code. After we check your payment, your key appears on your order page.", "PalmCursor-এর Licence পেজ থেকে Device ID কপি করুন, অর্ডার পেজে ফর্ম পূরণ করে bKash বা Nagad-এ (Send Money) পেমেন্ট করুন। একটি অর্ডার কোড পাবেন। পেমেন্ট যাচাই হলে আপনার কী অর্ডার পেজে দেখা যাবে।")}"""
+    __P5__ = f"""{t("Copy the whole key, paste it into PalmCursor’s Licence page and press Activate. Save your licence number: you need it to renew or to move to a new PC.", "পুরো কী কপি করে PalmCursor-এর Licence পেজে বসিয়ে Activate চাপুন। লাইসেন্স নম্বর লিখে রাখুন: রিনিউ বা নতুন PC-র সময় লাগবে।")}"""
+    __P6__ = f"""{t("Use the same order page. Choose Renewal to add time, or New PC to move your licence (free, same end date). Enter your licence number and Device ID.", "একই অর্ডার পেজ ব্যবহার করুন। সময় বাড়াতে Renewal, PC বদলালে New PC (টাকা লাগে না, মেয়াদ একই)। লাইসেন্স নম্বর ও Device ID দিন।")}"""
+    __P7__ = f"""{t("Message us in Bangla or English.", "বাংলা বা ইংরেজিতে মেসেজ করুন।")}"""
+    body = f"""
+<section class="hero hero-product dl-hero">
+  <span class="glow g1"></span><span class="glow g2"></span>
+  <div class="wrap split">
+    <div class="copy">
+      {crumbs((t("Home", "হোম"), "index.html"), (t("Products", "প্রোডাক্ট"), "products.html"), ("PalmCursor", "palmcursor.html"), (t("Download", "ডাউনলোড"), None))}
+      <p class="product-badge"><img src="assets/palmcursor/mark.svg" alt="" width="40" height="40"><span><b>PalmCursor</b>{t("For Windows 10 and 11", "Windows 10 ও 11-এর জন্য")}</span></p>
+      <h1>{t("Download PalmCursor", "PalmCursor ডাউনলোড")}</h1>
+      <p class="lead">{t("Download it, try it free for a day, and order a licence when you are happy.", "ডাউনলোড করে এক দিন ফ্রি চালান, পছন্দ হলে লাইসেন্স অর্ডার করুন।")}</p>
+      <ul class="dl-needs">
+        <li>{icon("screen")}{t("Windows 10 and 11", "Windows 10 ও 11")}</li>
+        <li>{icon("phone")}{t("Android phone with Chrome", "Chrome-সহ Android ফোন")}</li>
+        <li>{icon("wifi")}{t("Same Wi-Fi", "একই Wi-Fi")}</li>
+        <li>{icon("gift")}{t("Free for one day", "এক দিন ফ্রি")}</li>
+      </ul>
+    </div>
+    <div class="stage" data-parallax="10">
+      {window_shot("pc-home", "PalmCursor running on a Windows PC", lazy=False)}
+      {phone_shot("phone-screen", "The PC screen shown on a phone", lazy=False)}
+    </div>
+  </div>
+</section>
+
+<section class="dl-get">
+  <div class="wrap">
+    <div class="dl-get-card reveal reveal-scale">
+    <div class="actions">
+      <a class="btn btn-main" href="{go("installer")}" data-need="installer" rel="noopener">{icon("download")}{t("Download the installer", "ইনস্টলার ডাউনলোড")}</a>
+      <a class="btn btn-main" href="{MESSAGE}" data-without="installer" rel="noopener">{icon("chat")}{t("Ask us for the download link", "ডাউনলোড লিংক চান")}</a>
+      <a class="btn btn-line" href="palmcursor-quick-start.html">{icon("book")}{t("Read the Quick Start guide", "দ্রুত গাইড পড়ুন")}</a>
+    </div>
+    <p class="small" data-need="installer">{t("The download starts by itself. If it does not,", "ডাউনলোড নিজে থেকে শুরু হয়। না হলে")} <a href="{go("installer-page")}" rel="noopener">{t("open the download page", "ডাউনলোড পেজ খুলুন")}</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="dl-body">
+  <div class="wrap dl-grid">
+    <ol class="dl-steps">
+      <li class="dl-step reveal"><span class="dl-n">1</span><div class="dl-card">
+        <h2>{t("Download", "ডাউনলোড")}</h2>
+        <p>__DL__</p>
+      </div></li>
+      <li class="dl-step reveal"><span class="dl-n">2</span><div class="dl-card">
+        <h2>{t("Install and try it for one day", "ইনস্টল করে এক দিন চালান")}</h2>
+        <p>__INSTALL__</p>
+        <div class="dl-note">{icon("shield")}<div><b>{t("If Windows or Chrome shows a warning", "Windows বা Chrome সতর্কতা দেখালে")}</b><p>__WARN__</p></div></div>
+        <p>__TERMS__</p>
+      </div></li>
+      <li class="dl-step reveal"><span class="dl-n">3</span><div class="dl-card">
+        <h2>{t("Order a licence", "লাইসেন্স অর্ডার করুন")}</h2>
+        <p>__ORDER__</p>
+        <div class="actions"><a class="btn btn-main" href="{ORDER}" rel="noopener">{icon("tag")}{t("Order PalmCursor", "PalmCursor অর্ডার করুন")}</a></div>
+      </div></li>
+      <li class="dl-step reveal"><span class="dl-n">4</span><div class="dl-card">
+        <h2>{t("Paste the key", "কী বসান")}</h2>
+        <p>__KEY__</p>
+      </div></li>
+    </ol>
+    <aside class="dl-side">
+      <div class="dl-card reveal">{icon("key", "i dl-ico")}
+        <h2>{t("Renew, or move to a new PC", "রিনিউ বা নতুন PC")}</h2>
+        <p>__RENEW__</p>
+      </div>
+      <div class="dl-card reveal">{icon("chat", "i dl-ico")}
+        <h2>{t("Need help?", "সাহায্য লাগবে?")}</h2>
+        <p>__HELP__</p>
+        <div class="actions">
+          <a class="btn btn-line" href="{MESSAGE}" rel="noopener">{icon("chat")}{t("Message us on Facebook", "Facebook-এ মেসেজ করুন")}</a>
+          {whatsapp_button()}
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>"""
+    for key, text in (("__DL__", __P0__), ("__INSTALL__", __P1__), ("__WARN__", __P2__), ("__TERMS__", __P3__), ("__ORDER__", __P4__), ("__KEY__", __P5__), ("__RENEW__", __P6__), ("__HELP__", __P7__)):
+        body = body.replace(key, text)
     return page("products/palmcursor-download.html", "Download PalmCursor free trial · Phoenix Softworks",
                 "Download PalmCursor for Windows 10 and 11, try it free for a day, then order a licence online.", body, "products")
 

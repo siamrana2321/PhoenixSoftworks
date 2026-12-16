@@ -28,10 +28,9 @@ The site is in English only.
 |---|---|
 | the product **slider** on the home page (edge to edge, centred, it loops round with no end; swipe, drag, arrows, dots and a gentle auto-advance that stops once someone uses it) | `assets/js/portfolio.js` reads the list in the browser |
 | the **cards** on the Products page and the "Our other products" cards at the bottom of every product page | the same |
-| the product links in every **footer** | the same |
 | each product's **own page**, `products/<id>.html`, and its entry in `sitemap.xml` | `python tools/build.py` writes it from the **master template** (`product_page()` in `tools/build.py`) |
 
-Every product therefore follows the same pipeline: **list entry → card + slide + footer link → product page → sitemap.**
+Every product therefore follows the same pipeline: **list entry → card + slide → product page → sitemap.**
 The sections of a product page are always in the same order: heading with a picture, features, screens, how it works, plans, questions,
 a closing call to action, and more products. A product leaves out any section it does not have. The fields of an entry (the card
 fields and the `page` block) are described in the comment at the top of `assets/js/products.js`.
@@ -39,7 +38,7 @@ fields and the `page` block) are described in the comment at the top of `assets/
 ### Add a product
 1. Put its pictures in `assets/<id>/` (the card picture is 1200 x 750; `tools/make_demo_art.py` shows how the two samples were made).
 2. Add one object to `assets/js/products.js` (copy `demo-one` and change the words). Keep the file valid JSON after the `=`.
-3. Run `python tools/build.py`. The page, the card, the slide, the footer link and the sitemap entry now exist.
+3. Run `python tools/build.py`. The page, the card, the slide and the sitemap entry now exist.
 
 Two **sample products**, *Demo One* and *Demo Two*, are in the list so you can see everything working. They are marked `"demo": true`
 (their pages carry a notice and are kept out of search engines and the sitemap). **Delete their two objects from the list, and the
@@ -55,7 +54,7 @@ site still sets no cookies by itself. `privacy.html` says so. The old file `asse
 A `"beta"` product says "Beta" and its button says "Try the beta".
 
 **PalmCursor** has no `page` block. It keeps its own hand-written page (`palmcursor()` in `tools/build.py`: video, setup animation,
-prices, download, Quick Start and terms), because it has more than the template holds. It still appears in the slider, the cards and the footer like every other product.
+prices, download, Quick Start and terms), because it has more than the template holds. It still appears in the slider and the cards like every other product.
 
 The slider and cards need JavaScript (plain scripts, so they also work when `index.html` is opened straight from the folder). Without
 JavaScript a visitor gets a link to PalmCursor and to the Products page.
@@ -108,7 +107,7 @@ that you can bring back the language switch later: set `BANGLA = True` near the 
 | `css/style.css` | the design: colours, type, spacing, device frames, motion |
 | `js/site.js` | the phone menu, the header, entrances on scroll, the embers, mouse movement, the menu that follows you down the home page, the picture viewer, the opening answers, the launch price date, and showing the Download and WhatsApp buttons when the owner has set those links |
 | `fonts/` | Montserrat (headings) and DM Sans (text), trimmed to Latin letters, with their licences (SIL Open Font Licence) |
-| `assets/js/` | `products.js` (the master list of products, the one file to edit to add one) and `portfolio.js` (draws the slider, the cards and the footer links from it) |
+| `assets/js/` | `products.js` (the master list of products, the one file to edit to add one) and `portfolio.js` (draws the slider and the cards from it) |
 | `assets/` | pictures. The phoenix (`phoenix.webp`, `phoenix-small.webp`, `emblem.svg`, `favicon.png`, `apple-touch-icon.png`) is made from your artwork by `tools/phoenix_art.py`; `logo.png` and `mark.webp` from the round logo by `tools/brand_art.py`; `og.png` by `tools/make_art.py` |
 | `tools/brand/` | your original logo and Facebook cover |
 
@@ -116,7 +115,7 @@ that you can bring back the language switch later: set `BANGLA = True` near the 
 the ember gold used for thin things: the small headings, the rules and the best plan's edge. Soft glows sit behind the
 phoenix and the cards, and the colours and spacing are set at the top of
 `css/style.css`. The block at the very end of `css/style.css`, "design refinement", keeps the rhythm even on every page: the
-footer (columns, short on a phone), the space between sections, the three prices level with each other, the closing card, the
+footer (one short band: logo, links, legal links), the space between sections, the three prices level with each other, the closing card, the
 404 page and the compact "why" cards on a phone. Change things there first.
 
 **Motion (16 Dec 2026).** The phoenix and the light dots move gently, the page parts rise in as you scroll, cards lift when pointed at,

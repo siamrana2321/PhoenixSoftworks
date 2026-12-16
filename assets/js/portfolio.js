@@ -228,16 +228,4 @@ for (const box of document.querySelectorAll('[data-slider]')) {
   requestAnimationFrame(() => requestAnimationFrame(() => track.classList.remove('jump')));
   if (!reduce.matches) play();
 }
-
-for (const box of document.querySelectorAll('[data-footer-products]')) {
-  const heading = box.querySelector('.foot-h');
-  const all = box.querySelector('[data-all]');
-  const links = products.filter(p => p.url && p.status !== 'coming-soon').map(p => {
-    const a = el('a', null, p.name);
-    a.href = here(p.url);
-    a.setAttribute('translate', 'no');
-    return a;
-  });
-  box.replaceChildren(...[heading, ...links, all].filter(Boolean));
-}
 })();
