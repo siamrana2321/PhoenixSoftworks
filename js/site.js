@@ -214,14 +214,41 @@
     addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { fit(); motes.forEach(p => born(p, true)); }, 150); });
   }
 
-  // ------------------------------------------------------------ the video: a play button that pulses until it is pressed
-  const frameEl = $('.film-frame');
-  if (frameEl) {
-    const video = $('video', frameEl), btn = $('.play', frameEl);
-    btn.addEventListener('click', () => { video.play().catch(() => {}); });
-    video.addEventListener('play', () => frameEl.classList.add('playing'));
-    video.addEventListener('pause', () => { if (!video.ended) frameEl.classList.remove('playing'); });
-    video.addEventListener('ended', () => frameEl.classList.remove('playing'));
+  // ------------------------------------------------------------ Facebook reels: one picture of our own until play is pressed
+  const reels = $('[data-reels]');
+  if (reels) {
+    const frame = $('[data-frame]', reels), picks = $$('.reel-pick', reels), openLink = $('.reel-open', reels);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let current = picks[0];
+    const cover = () => {
+      const href = 'https://www.facebook.com/reel/' + current.dataset.reel + '/';
+      frame.innerHTML = '<a class="reel-cover" target="_blank" rel="noopener"><img width="540" height="960"><span class="reel-play" aria-hidden="true"><i class="ring"></i><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></a>';
+      const a = $('.reel-cover', frame), img = $('img', a);
+      a.href = href; a.setAttribute('aria-label', 'Play the video: ' + current.dataset.title);
+      img.src = current.dataset.poster; img.alt = current.dataset.alt;
+      openLink.href = href;
+      a.addEventListener('click', e => { e.preventDefault(); play(); });
+      frame.classList.remove('playing');
+    };
+    const play = () => {
+      const href = 'https://www.facebook.com/reel/' + current.dataset.reel + '/';
+      const f = document.createElement('iframe');
+      f.src = 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(href) + '&show_text=false&width=360&autoplay=true';
+      f.title = current.dataset.title + ' (Facebook video)';
+      f.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen';
+      f.allowFullscreen = true; f.setAttribute('scrolling', 'no'); f.setAttribute('frameborder', '0');
+      frame.replaceChildren(f);
+      frame.classList.add('playing');
+    };
+    $('.reel-cover', frame).addEventListener('click', e => { e.preventDefault(); play(); });
+    picks.forEach(p => p.addEventListener('click', e => {
+      e.preventDefault();
+      if (p === current && frame.classList.contains('playing')) return;
+      current = p;
+      picks.forEach(x => x.classList.toggle('on', x === p));
+      cover();
+      play();
+    }));
   }
 
   // ------------------------------------------------------------ pictures open in a viewer
@@ -318,5 +345,21 @@
       }, { rootMargin: '-30% 0px -60% 0px' });
       targets.forEach(el => spy.observe(el));
     }
+  }
+
+  // home page: the menu scrolls to the parts of the page and marks the one you are reading
+  const spyLinks = $$('nav.main a[data-spy]');
+  if (spyLinks.length) {
+    const parts = spyLinks.map(a => ({ a, el: a.dataset.spy === 'top' ? null : $('#' + a.dataset.spy) }));
+    const contact = $('#contact');
+    const mark = () => {
+      const line = innerHeight * 0.4;
+      let on = parts[0].a;
+      for (const p of parts) if (p.el && p.el.getBoundingClientRect().top <= line) on = p.a;
+      const c = contact && contact.getBoundingClientRect().top <= line;
+      for (const { a } of parts) { if (a === on && !c) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+      const btn = $('nav.main a.btn'); if (btn) { if (c) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current'); }
+    };
+    addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
   }
 })();

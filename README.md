@@ -5,27 +5,67 @@ The site is in English only.
 
 | Page | What it is |
 |---|---|
-| `index.html` | Home: the company, its first product, why us, how to reach us |
-| `products.html` | Products: every product (cards), and a "more on the way" card |
-| `how-to-buy.html` | How to buy: the four steps and what to know before ordering |
+| `index.html` | Home, the **company**: who we are, the product portfolio, a company section, one product band and a contact call |
+| `products/index.html` | Products: every product as a card, drawn from `assets/js/products.js` |
+| `products/demo-one.html`, `products/demo-two.html` | sample products, written from the master template |
+| `products/palmcursor.html` | PalmCursor's own page: two Facebook videos, setup, features, prices, questions |
+| `products/palmcursor-download.html` | PalmCursor's download page: the installer, the free-trial steps, the Windows and Chrome warnings explained, how to order, renew or move to a new PC |
+| `products/palmcursor-quick-start.html` | PalmCursor's Quick Start guide (install, connect, free trial and buying, using it, problems), with a contents bar and an **English / Bangla** switch (`?lang=bn` makes a shareable Bangla link). The two warning screens are drawings in the site's own CSS (`.qs-win`, `.qs-ph`); the rest are real screenshots (`assets/palmcursor/qs-*.png`). It is written in `quick_start()` in `tools/build.py`; every sentence is given in both languages by `bi(en, bn)` |
+| `products/palmcursor-terms.html` | PalmCursor's licence terms (from `tools/palmcursor-terms.txt`, a copy of the program's `EULA.txt`) |
+| `how-to-buy.html` | How to buy: the four steps and what to know before ordering (linked from the footer) |
 | `contact.html` | Contact: Messenger, WhatsApp (shown when set), the order form |
-| `palmcursor.html` | the product page: video, features, screens, prices, questions |
-| `palmcursor-download.html` | PalmCursor's download page: the installer, the free-trial steps, the Windows and Chrome warnings explained, how to order, renew or move to a new PC |
-| `palmcursor-quick-start.html` | PalmCursor's Quick Start guide as a page of the site (install, connect, free trial and buying, using it, problems), with a contents bar and an **English / Bangla** switch (`?lang=bn` makes a shareable Bangla link). The two warning screens are drawings in the site's own CSS (`.qs-win`, `.qs-ph`); the rest are real screenshots (`assets/palmcursor/qs-*.png`). It is written in `quick_start()` in `tools/build.py`; every sentence is given in both languages by `bi(en, bn)` |
-| `palmcursor-terms.html` | PalmCursor's licence terms (from `tools/palmcursor-terms.txt`, a copy of the program's `EULA.txt`) |
-| `get.html` | only sends visitors on to `palmcursor-download.html` (the old address) |
 | `terms.html` | the company's own **Terms of Use and Sale** (orders, payment, licence keys, trials, refunds, support). Not about one product |
 | `privacy.html` | what the site, the order page and our software do with information |
+| `palmcursor.html`, `palmcursor-download.html`, `palmcursor-quick-start.html`, `palmcursor-terms.html`, `products.html`, `get.html` | only send visitors on to the new address in `products/` (these were the old addresses, so old links and Facebook posts still work; they keep `?lang=bn`). Listed in `MOVED` in `tools/build.py` |
 | `robots.txt`, `sitemap.xml` | for search engines (written by the build) |
 | `404.html` | shown for a missing address |
 
+## The products list and the master product template
+
+**One file adds a product: `assets/js/products.js`.** It is the master list. Everything below is drawn or written from it:
+
+| What | Where it comes from |
+|---|---|
+| the product **slider** on the home page (edge to edge, centred, it loops round with no end; swipe, drag, arrows, dots and a gentle auto-advance that stops once someone uses it) | `assets/js/portfolio.js` reads the list in the browser |
+| the **cards** on the Products page and the "Our other products" cards at the bottom of every product page | the same |
+| the product links in every **footer** | the same |
+| each product's **own page**, `products/<id>.html`, and its entry in `sitemap.xml` | `python tools/build.py` writes it from the **master template** (`product_page()` in `tools/build.py`) |
+
+Every product therefore follows the same pipeline: **list entry → card + slide + footer link → product page → sitemap.**
+The sections of a product page are always in the same order: heading with a picture, features, screens, how it works, plans, questions,
+a closing call to action, and more products. A product leaves out any section it does not have. The fields of an entry (the card
+fields and the `page` block) are described in the comment at the top of `assets/js/products.js`.
+
+### Add a product
+1. Put its pictures in `assets/<id>/` (the card picture is 1200 x 750; `tools/make_demo_art.py` shows how the two samples were made).
+2. Add one object to `assets/js/products.js` (copy `demo-one` and change the words). Keep the file valid JSON after the `=`.
+3. Run `python tools/build.py`. The page, the card, the slide, the footer link and the sitemap entry now exist.
+
+Two **sample products**, *Demo One* and *Demo Two*, are in the list so you can see everything working. They are marked `"demo": true`
+(their pages carry a notice and are kept out of search engines and the sitemap). **Delete their two objects from the list, and the
+`assets/demo-one` and `assets/demo-two` folders, when you no longer need them.**
+
+A product that is not ready can be `"status": "coming-soon"` with `"url": ""`: it gets a card and a slide with no link.
+### The videos on the PalmCursor page
+The two videos are Facebook reels from our page. To change one, edit `REELS` in `tools/build.py` (the number in the reel's address
+is its `id`, from `https://www.facebook.com/reel/<id>`) and run the build. Each shows one of our own covers
+(`assets/palmcursor/reel-*.webp`, made by `tools/make_reel_posters.py`) and loads nothing from Facebook until a visitor presses play, so the
+site still sets no cookies by itself. `privacy.html` says so. The old file `assets/palmcursor/promo.mp4` is no longer used.
+
+A `"beta"` product says "Beta" and its button says "Try the beta".
+
+**PalmCursor** has no `page` block. It keeps its own hand-written page (`palmcursor()` in `tools/build.py`: video, setup animation,
+prices, download, Quick Start and terms), because it has more than the template holds. It still appears in the slider, the cards and the footer like every other product.
+
+The slider and cards need JavaScript (plain scripts, so they also work when `index.html` is opened straight from the folder). Without
+JavaScript a visitor gets a link to PalmCursor and to the Products page.
+
 ## Orders, downloads and contact buttons
 
-**This is a company site that will hold many products.** The menu is Home, Products, How to buy and a Contact us button, and each is **its own page** (nothing scrolls down a page: the menu always changes the page, and the current one is marked). Product pages show where you are with a breadcrumb (Home › Products › PalmCursor). Every page has a back-to-the-top button (it appears after a few screens), and moving between pages fades instead of flashing (browsers that cannot do that just load the page). Each
-product gets its **own** pages: `palmcursor.html` (the product), `palmcursor-download.html` (its download) and
+**This is a company site that will hold many products.** The menu is Home, Products, Company and a Contact us button; no single product is ever a menu item. On the home page the menu scrolls to the parts of the page and marks the one you are reading; on other pages it links back. How to buy is in the footer and on the product pages. Moving between pages fades instead of flashing. Product pages show where you are with a breadcrumb (Home › Products › PalmCursor). Every page has a back-to-the-top button (it appears after a few screens), and moving between pages fades instead of flashing (browsers that cannot do that just load the page). Each
+product gets its **own** pages in `products/`: `palmcursor.html` (the product), `palmcursor-download.html` (its download),
 `palmcursor-quick-start.html` (its guide) and `palmcursor-terms.html` (its licence terms). The company pages (`index.html`, `terms.html`, `privacy.html`) stay
-general. To add a product, copy those three product functions in `tools/build.py`, give them the new product's name
-and pictures, add its card to `products()` (it then appears on the Products page and, if it is the only one, on Home) and its pages to `PAGES` and `SEARCHABLE`, and give its terms their own
+general. To add a product, add it to `assets/js/products.js` (see above), copy those product functions in `tools/build.py` for its pages, and give its terms their own
 `tools/<product>-terms.txt`. Download buttons belong to a **product**, never to the company-level menu.
 
 The site takes no orders or payments itself (GitHub Pages does not allow that). **Order now** buttons open the
@@ -66,28 +106,31 @@ that you can bring back the language switch later: set `BANGLA = True` near the 
 | Folder | What it holds |
 |---|---|
 | `css/style.css` | the design: colours, type, spacing, device frames, motion |
-| `js/site.js` | the phone menu, the header, entrances on scroll, the embers, mouse movement, the picture viewer, the opening answers, the launch price date, and showing the Download and WhatsApp buttons when the owner has set those links |
+| `js/site.js` | the phone menu, the header, entrances on scroll, the embers, mouse movement, the menu that follows you down the home page, the picture viewer, the opening answers, the launch price date, and showing the Download and WhatsApp buttons when the owner has set those links |
 | `fonts/` | Montserrat (headings) and DM Sans (text), trimmed to Latin letters, with their licences (SIL Open Font Licence) |
+| `assets/js/` | `products.js` (the master list of products, the one file to edit to add one) and `portfolio.js` (draws the slider, the cards and the footer links from it) |
 | `assets/` | pictures. The phoenix (`phoenix.webp`, `phoenix-small.webp`, `emblem.svg`, `favicon.png`, `apple-touch-icon.png`) is made from your artwork by `tools/phoenix_art.py`; `logo.png` and `mark.webp` from the round logo by `tools/brand_art.py`; `og.png` by `tools/make_art.py` |
 | `tools/brand/` | your original logo and Facebook cover |
 
-**The look: crisp light, not blurry glow.** The colours are the logo's (night `#070919`, violet, orchid, magenta) with
-the ember gold used only for thin things: the small headings, the rules and the best plan's edge. There are no blurred
-blobs, soft spots or glowing borders. Light is drawn sharply: a medallion, a thin ring and a travelling arc of light
-round the phoenix (`.hero-art`, `.aura`), fine sparks (`.embers`, drawn in `js/site.js`), a hairline rule between
-sections, flat deep surfaces (`--surface`) with a gradient edge (`--edge`). The block at the end of `css/style.css`,
-"majestic", sets this; change `--surface`, `--hair`, `--edge` and `--rule` at its top to adjust the whole site.
+**The look: soft violet glow on deep night.** The colours are the logo's (night `#070919`, violet, orchid, magenta) with
+the ember gold used for thin things: the small headings, the rules and the best plan's edge. Soft glows sit behind the
+phoenix and the cards, and the colours and spacing are set at the top of
+`css/style.css`. The block at the very end of `css/style.css`, "design refinement", keeps the rhythm even on every page: the
+footer (columns, short on a phone), the space between sections, the three prices level with each other, the closing card, the
+404 page and the compact "why" cards on a phone. Change things there first.
 
-Motion is kept gentle and stops completely for visitors whose phone or PC asks for reduced motion
-(everything is then simply shown). Loops also pause when their section is off screen or the tab is
-hidden. All of it uses one easing curve, `--ease` at the top of `css/style.css`. To add the
-entrance to something new, give it the class `reveal` (and `reveal-scale` for cards and pictures);
-`spot` gives a card the light that follows the mouse.
+**Motion (16 Dec 2026).** The phoenix and the light dots move gently, the page parts rise in as you scroll, cards lift when pointed at,
+the hero follows the pointer a little, and page changes cross-fade (`@view-transition`, with a short fade where a browser cannot do that;
+the browser also prepares the next page when you point at a link). Everything stops for visitors whose phone or PC asks for reduced
+motion, and the slider then never moves by itself. All of it uses one easing curve, `--ease`, at the top of `css/style.css`.
+To add the entrance to something new, give it the class `reveal` (and `reveal-scale` for cards and pictures); `spot` gives a card the light that follows the mouse.
 
 **Which design is live (16 Dec 2026):** the soft-glow design again (violet glows behind the phoenix, floating light dots, no
 medallion), because the owner prefers it. It is the design of commit `0d060da` with everything added since: the Quick Start page,
 the links, the PalmCursor page's "From your hand to your PC" picture (`LINK_ART` in `tools/build.py`, `.link-art` at the end of
-`css/style.css`) and buttons that are never underlined on text pages (only links inside text are). Other designs are saved outside the
+`css/style.css`) and buttons that are never underlined on text pages (only links inside text are). **Professional polish (16 Dec 2026, reviewed with the Vercel Web Interface Guidelines skill):** the home page now has eight sections (hero, Meet PalmCursor, In action, How it works, Why Phoenix Softworks, Prices, Questions, call to action; the four new ones are `home_screens()`, `home_how()`, `home_prices()`, `home_faq()` in `tools/build.py`); the footer has columns; headings are balanced (`text-wrap`), touch taps are quick, prices use aligned digits, brand names carry `translate="no"`, the home hero image is preloaded, the product search data lists prices, and printing hides the page chrome. The product questions are shared as `PC_FAQ`. Not pushed yet; the live design is saved in `PhoenixSoftworks_design_backups\live-ba16d3c`.
+
+Other designs are saved outside the
 repository in `PhoenixSoftworks_design_backups` (each with a note on how to bring it back): `majestic-github-24175da` (crisp light,
 medallion hero), `glow-2026-12-16` (glowing phoenix, longer home page) and `previous-2026-12-16` (calmer, no capital labels).
 
@@ -137,14 +180,9 @@ it to a host that allows that.
 
 ## A new product
 
-In `tools/build.py`:
-
-1. In `products()`, copy PalmCursor's `dict(...)` block and change the name, words, pictures and
-   price line. Products sit two to a row (a single product gets the whole row), and the
-   "More software is on the way" box fills the next free place.
-2. Write a function like `palmcursor()` for its page and add it to the list in `main()`.
-3. The top menu has one "Software" link that goes to the product list, so it needs no change; add the
-   new page to `sitemap.xml`'s list in `main()`.
+See "The products list and the master product template" above. A product with a `page` block needs nothing in `tools/build.py`.
+Only a product that needs something the template does not have (like PalmCursor's video) gets its own function there: write it like
+`palmcursor()`, name the page `products/<id>.html`, and add it to `PAGES` and `SEARCHABLE`.
 
 `window_shot("name", "description")` shows a Windows picture on a laptop and
 `phone_shot("name", "description")` shows a phone picture in a phone; put the pictures in

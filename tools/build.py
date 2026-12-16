@@ -84,15 +84,21 @@ def page(name, title, description, body, current="", root="", head_extra="", noi
         mark = ' aria-current="page"' if key == current else ""
         return f'<a href="{root}{href}"{mark}>{t(en, bn)}</a>'
 
-    nav = "".join((link("index.html", "Home", "হোম", "home"),
-                   link("products.html", "Products", "প্রোডাক্ট", "products"),
-                   link("how-to-buy.html", "How to buy", "কীভাবে কিনবেন", "how")))
+    if name == "index.html":      # on the home page the menu scrolls to the parts of the page (and marks the one you are on)
+        def link(href, en, bn, key):
+            return f'<a href="{href}" data-spy="{key}">{t(en, bn)}</a>'
+        nav = "".join((link("#top", "Home", "হোম", "top"), link("#products", "Products", "প্রোডাক্ট", "products"),
+                       link("#company", "Company", "কোম্পানি", "company")))
+    else:
+        nav = "".join((link("index.html", "Home", "হোম", "home"), link("products/index.html", "Products", "প্রোডাক্ট", "products"),
+                       link("index.html#company", "Company", "কোম্পানি", "company")))
     contact_mark = ' aria-current="page"' if current == "contact" else ""
-    contact_button = f'<a class="btn btn-main btn-small" href="{root}contact.html"{contact_mark}>{t("Contact us", "যোগাযোগ")}</a>'
+    contact_href = "#contact" if name == "index.html" else root + "contact.html"
+    contact_button = f'<a class="btn btn-main btn-small" href="{contact_href}"{contact_mark}>{t("Contact us", "যোগাযোগ")}</a>'
     switch = '<button class="lang" type="button">বাংলা</button>' if BANGLA else ""
-    address = ADDRESS + ("" if name == "index.html" else name)
+    address = ADDRESS + {"index.html": "", "products/index.html": "products/"}.get(name, name)
     robots = '<meta name="robots" content="noindex">\n' if noindex else ""
-    return f"""<!DOCTYPE html>
+    doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -100,6 +106,7 @@ def page(name, title, description, body, current="", root="", head_extra="", noi
 <title>{title}</title>
 <meta name="description" content="{description}">
 {robots}<meta name="theme-color" content="#070919">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="orders-api" content="{WORKER}">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="{address}">
@@ -109,6 +116,9 @@ def page(name, title, description, body, current="", root="", head_extra="", noi
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{address}">
 <meta property="og:image" content="{ADDRESS}assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{description}">
@@ -127,7 +137,7 @@ def page(name, title, description, body, current="", root="", head_extra="", noi
   <div class="wrap">
     <a class="brand" href="{root}index.html" aria-label="Phoenix Softworks, home">
       <img src="{root}assets/emblem.svg" alt="" width="40" height="40">
-      <span><b>PHOENI<i>X</i></b><small>SOFTWORKS</small></span>
+      <span translate="no"><b>PHOENI<i>X</i></b><small>SOFTWORKS</small></span>
     </a>
     <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span></button>
     <nav class="main" id="nav" aria-label="Main">
@@ -137,32 +147,63 @@ def page(name, title, description, body, current="", root="", head_extra="", noi
     </nav>
   </div>
 </header>
-<main id="main">
+<main id="main"{' class="landing"' if name == "index.html" else ""}>
 {body}
 </main>
 <footer>
-  <div class="wrap">
+  <div class="wrap foot">
     <div class="foot-brand">
       <img src="{root}assets/emblem.svg" alt="" width="48" height="48" loading="lazy">
-      <div><b>PHOENI<i>X</i> SOFTWORKS</b><span>Software That Works for You</span></div>
+      <div translate="no"><b>PHOENI<i>X</i> SOFTWORKS</b><span>Software That Works for You</span></div>
+      <p class="foot-about">{t("Practical software for Windows, made in Bangladesh. A free trial, clear prices and help in Bangla or English.", "Windows-এর জন্য কাজের সফটওয়্যার, বাংলাদেশে তৈরি। ফ্রি ট্রায়াল, পরিষ্কার দাম, বাংলা বা ইংরেজিতে সহায়তা।")}</p>
     </div>
-    <nav aria-label="Footer">
+    <nav aria-label="{t("Products", "প্রোডাক্ট")}" data-footer-products>
+      <p class="foot-h">{t("Products", "প্রোডাক্ট")}</p>
+      <a href="{root}products/palmcursor.html" translate="no" data-fallback>PalmCursor</a>
+      <a href="{root}products/index.html" data-all>{t("All products", "সব প্রোডাক্ট")}</a>
+    </nav>
+    <nav aria-label="{t("Company", "কোম্পানি")}">
+      <p class="foot-h">{t("Company", "কোম্পানি")}</p>
       <a href="{root}index.html">{t("Home", "হোম")}</a>
-      <a href="{root}products.html">{t("Products", "প্রোডাক্ট")}</a>
+      <a href="{root}index.html#company">{t("About us", "আমাদের সম্পর্কে")}</a>
       <a href="{root}how-to-buy.html">{t("How to buy", "কীভাবে কিনবেন")}</a>
       <a href="{root}contact.html">{t("Contact", "যোগাযোগ")}</a>
-      <a href="{root}terms.html">{t("Terms", "শর্তাবলি")}</a>
-      <a href="{root}privacy.html">{t("Privacy", "গোপনীয়তা")}</a>
       <a href="{PAGE}" rel="noopener">Facebook</a>
     </nav>
-    <p class="copy">© 2026 Phoenix Softworks</p>
+    <nav aria-label="{t("Legal", "আইনি")}">
+      <p class="foot-h">{t("Legal", "আইনি")}</p>
+      <a href="{root}terms.html">{t("Terms of Use and Sale", "ব্যবহার ও বিক্রয়ের শর্তাবলি")}</a>
+      <a href="{root}products/palmcursor-terms.html" translate="no">PalmCursor {t("licence terms", "লাইসেন্স শর্ত")}</a>
+      <a href="{root}privacy.html">{t("Privacy", "গোপনীয়তা")}</a>
+    </nav>
+    <p class="copy">© 2026 Phoenix Softworks. {t("Made in Bangladesh.", "বাংলাদেশে তৈরি।")}</p>
   </div>
 </footer>
 <button class="to-top" type="button" aria-label="Back to top">{icon("up")}</button>
+<script type="speculationrules">{{"prerender":[{{"where":{{"selector_matches":"a[href$='.html'], a[href$='/'], a[href='index.html']"}},"eagerness":"moderate"}}]}}</script>
+<script src="{root}assets/js/products.js?v={version("assets/js/products.js")}"></script>
+<script src="{root}assets/js/portfolio.js?v={version("assets/js/portfolio.js")}"></script>
 <script src="{root}js/site.js?v={version("js/site.js")}"></script>
 </body>
 </html>
 """
+    return relocate(doc, name)
+
+
+def relocate(doc, name):
+    """Product pages live in products/. Links are written once, from the top folder of the site; this turns them into
+    the right address for the folder the page is in, and sends the old product addresses to their new place."""
+    depth = name.count("/")
+
+    def move(v):
+        if not v or v.startswith(("#", "http:", "https:", "mailto:", "tel:", "data:", "/")):
+            return v
+        v = re.sub(r"^(palmcursor(?:-[a-z]+)*\.html)", r"products/\1", v)
+        v = re.sub(r"^products\.html", "products/index.html", v)
+        if depth:
+            v = v[len("products/"):] if v.startswith("products/") else "../" * depth + v
+        return v
+    return re.sub(r'\b(href|src|poster)="([^"]*)"', lambda m: f'{m.group(1)}="{move(m.group(2))}"', doc)
 
 
 def json_ld(data):
@@ -232,6 +273,27 @@ def steps(items):
         for n, (title, text) in enumerate(items, 1)) + "</ol>"
 
 
+# ---------------------------------------------------------------- the questions people ask about PalmCursor (product page and home page)
+PC_FAQ = (
+    ("Does it work over the internet?", "ইন্টারনেটের মাধ্যমে চলে?",
+     "No. The PC and the phone must be on the same Wi-Fi. That is also why your data stays at home.", "না। PC আর ফোন একই Wi-Fi-তে থাকতে হবে। তাই আপনার ডাটা আপনার কাছেই থাকে।"),
+    ("Which phones are supported?", "কোন ফোনে চলে?",
+     "Android phones with the Chrome browser. We do not promise iPhone support.", "Chrome ব্রাউজার আছে এমন Android ফোন। iPhone-এর নিশ্চয়তা আমরা দিই না।"),
+    ("The phone says the connection is not private. Is that normal?", "ফোনে “connection is not private” দেখাচ্ছে, স্বাভাবিক?",
+     "Yes, the first time. Your own PC makes the certificate. Tap Advanced, then Proceed. You can compare the security code shown on the PC. See it with pictures in the <a href=\"palmcursor-quick-start.html#connect\">Quick Start</a>.", "হ্যাঁ, প্রথমবার। সার্টিফিকেটটি আপনার PC নিজেই তৈরি করে। Advanced → Proceed চাপুন। PC-তে দেখানো security code মিলিয়ে নিতে পারেন। ছবিসহ <a href=\"palmcursor-quick-start.html#connect\">দ্রুত গাইডে</a> দেখুন।"),
+    ("Windows says it protected my PC. What do I do?", "Windows “protected your PC” দেখাচ্ছে?",
+     "The installer is not signed with a paid certificate yet, so Windows may warn. If you got the file from the PalmCursor download page or from us, choose More info, then Run anyway.", "ইনস্টলারটি এখনো পেইড সার্টিফিকেটে সাইন করা নয়, তাই Windows সতর্ক করতে পারে। ফাইলটি PalmCursor-এর ডাউনলোড পেজ বা আমাদের থেকে পেলে More info → Run anyway দিন।"),
+    ("Can I install it on the phone as an app?", "ফোনে অ্যাপ হিসেবে ইনস্টল করা যায়?",
+     "You can add it to the home screen as a shortcut. The browser does not offer a full install.", "Home screen-এ শর্টকাট রাখতে পারবেন। পূর্ণ ইনস্টল ব্রাউজার দেয় না।"),
+    ("I changed my PC or reinstalled Windows.", "PC বদলেছি বা Windows নতুন করে দিয়েছি।",
+     "On the order page choose New PC, then enter your licence number and the new Device ID. It is free and the end date stays the same.", "অর্ডার পেজে New PC বেছে নিন, লাইসেন্স নম্বর ও নতুন Device ID দিন। টাকা লাগে না, মেয়াদ একই থাকে।"),
+    ("How do I renew?", "কীভাবে রিনিউ করব?",
+     "On the order page choose Renewal and enter your licence number and Device ID. Renewing early loses no time.", "অর্ডার পেজে Renewal বেছে নিন, লাইসেন্স নম্বর ও Device ID দিন। শেষ হওয়ার আগে রিনিউ করলে সময় নষ্ট হয় না।"),
+    ("Can I get a refund?", "টাকা ফেরত পাওয়া যায়?",
+     "Please use the free trial first. After a key is delivered, payment is not refunded unless the key cannot be made to work on your PC or the law requires it.", "আগে ফ্রি ট্রায়াল করে নিন। কী দেওয়ার পর টাকা ফেরত হয় না, যদি না কী আপনার PC-তে চালানো অসম্ভব হয় বা আইনে প্রয়োজন হয়।"),
+)
+
+
 # ---------------------------------------------------------------- home
 
 RIBBONS = """<svg class="ribbons" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">
@@ -258,13 +320,13 @@ def hero():
       <div class="bird-move" data-parallax="14"><img class="bird" src="assets/phoenix.webp" alt="" width="960" height="969" fetchpriority="high"></div>
     </div>
     <div class="copy">
-      <h1 class="wordmark-block" aria-label="Phoenix Softworks"><span class="wordmark">PHOENI<i>X</i></span><span class="subword">SOFTWORKS</span></h1>
+      <h1 class="wordmark-block" aria-label="Phoenix Softworks" translate="no"><span class="wordmark">PHOENI<i>X</i></span><span class="subword">SOFTWORKS</span></h1>
       <p class="tagline">Software That Works for You</p>
-      <p class="lead">{t("Practical software for your Windows PC, made in Bangladesh. Try it free, order online, and get help in Bangla or English.",
-                        "আপনার Windows PC-র জন্য কাজের সফটওয়্যার, বাংলাদেশে তৈরি। আগে ফ্রি চালান, অনলাইনে অর্ডার করুন, বাংলা বা ইংরেজিতে সহায়তা নিন।")}</p>
+      <p class="lead">{t("We are a software company in Bangladesh. We make practical software for everyday Windows PC users, with clear prices and help in Bangla or English.",
+                        "আমরা বাংলাদেশের একটি সফটওয়্যার কোম্পানি। Windows PC-র রোজকার ব্যবহারকারীদের জন্য কাজের সফটওয়্যার বানাই, পরিষ্কার দাম ও বাংলা বা ইংরেজিতে সহায়তা সহ।")}</p>
       <div class="actions">
         <a class="btn btn-main" href="products.html">{t("See our products", "আমাদের প্রোডাক্ট দেখুন")}</a>
-        <a class="btn btn-line" href="how-to-buy.html">{t("How to buy", "কীভাবে কিনবেন")}</a>
+        <a class="btn btn-line" href="contact.html">{t("Contact us", "যোগাযোগ")}</a>
       </div>
     </div>
   </div>
@@ -292,29 +354,6 @@ def products():
     ]
 
 
-def product_card(p):
-    points = "".join(f"<li>{x}</li>" for x in p["points"])
-    return f"""<article class="product reveal reveal-scale">
-  <div class="product-stage"><div class="devices" data-tilt>{p["stage"]}</div></div>
-  <div class="product-body">
-    <div class="product-name"><img src="{p["mark"]}" alt="" width="52" height="52" loading="lazy"><div><h3>{p["name"]}</h3><span>{p["platform"]}</span></div></div>
-    <p class="product-title">{p["title"]}</p>
-    <ul class="ticks">{points}</ul>
-    <p class="product-price">{p["price"]}</p>
-    <div class="product-actions">
-      <a class="btn btn-main" href="{p["href"]}">{p["link"]}{icon("arrow", "i arrow")}</a>
-      <a class="btn btn-line" href="{p["download_href"]}">{icon("download")}{p["download"]}</a>
-    </div>
-  </div>
-</article>"""
-
-
-SOON = f"""<div class="soon reveal reveal-scale"><span class="emblem" aria-hidden="true"><i class="halo"></i><img src="assets/phoenix-small.webp" alt="" width="120" height="121" loading="lazy"></span><div>
-      <h3>{t("More products are on the way", "আরও প্রোডাক্ট আসছে")}</h3>
-      <p>{t("Follow our Facebook page to hear about the next one first.", "পরেরটির খবর আগে পেতে আমাদের Facebook পেজ ফলো করুন।")}</p></div>
-      <a class="btn btn-line btn-small" href="{PAGE}" rel="noopener">{icon("facebook")}{t("Follow on Facebook", "Facebook-এ ফলো করুন")}</a></div>"""
-
-
 LINK_ART = """<div class="link-art" aria-hidden="true">
   <div class="la-dev la-phone"><span class="la-pad"><b class="la-finger"></b><i class="la-tap"></i></span></div>
   <div class="la-link">
@@ -330,52 +369,182 @@ LINK_ART = """<div class="link-art" aria-hidden="true">
 
 
 
+PRODUCT_GRID = """<div class="pgrid" data-products aria-busy="true">
+      <div class="pcard skeleton" aria-hidden="true"><div class="pcard-thumb"></div><div class="pcard-body"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
+      <div class="pcard skeleton" aria-hidden="true"><div class="pcard-thumb"></div><div class="pcard-body"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
+      <div class="pcard skeleton" aria-hidden="true"><div class="pcard-thumb"></div><div class="pcard-body"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
+    </div>
+    <noscript><p class="pgrid-note">The product list needs JavaScript. Our first product is <a href="palmcursor.html">PalmCursor</a>, and every product is on the <a href="products.html">Products</a> page.</p></noscript>"""
+
+
+def load_products():
+    """The master list, assets/js/products.js (a script that is plain JSON after the "=")."""
+    text = (ROOT / "assets/js/products.js").read_text(encoding="utf-8")
+    start = text.index("[", text.index("window.PHOENIX_PRODUCTS"))
+    return json.loads(text[start:text.rindex("]") + 1])
+
+
+STATUS_WORD = {"live": "Live", "beta": "Beta", "coming-soon": "Coming soon"}
+
+SLIDER = """<div class="pslider" data-slider>
+      <div class="pgrid skeleton-row" aria-hidden="true"><div class="pcard skeleton"><div class="pcard-thumb"></div><div class="pcard-body"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div></div>
+    </div>
+    <noscript><p class="pgrid-note">The product slider needs JavaScript. Our first product is <a href="products/palmcursor.html">PalmCursor</a>, and every product is on the <a href="products/index.html">Products</a> page.</p></noscript>"""
+
+
+def product_page(p):
+    """The master template: every product that has a "page" block in assets/js/products.js is written with this.
+    The sections are always in this order: heading, features, screens, how it works, plans, questions, closing call, more products."""
+    esc = html.escape
+    pg = p.get("page", {})
+    name = esc(p["name"])
+    badge = STATUS_WORD.get(p.get("status", "live"), "Live")
+    primary = pg.get("primary") or {"label": "Message us", "href": "contact.html"}
+    secondary = pg.get("secondary")
+    tags = "".join(f"<li>{esc(x)}</li>" for x in p.get("tags", []))
+    demo = ('<div class="wrap"><p class="demo-note" role="note"><b>Demo product.</b> This page shows the master template. '
+            'Nothing here describes a real program.</p></div>') if p.get("demo") else ""
+    actions = f'<a class="btn btn-main" href="{esc(primary["href"])}">{esc(primary["label"])}</a>'
+    if secondary:
+        actions += f'<a class="btn btn-line" href="{esc(secondary["href"])}">{esc(secondary["label"])}</a>'
+    sections = []
+    if pg.get("features"):
+        cards = "".join(f'<article class="reveal reveal-scale spot">{icon(f.get("icon", "spark"), "i big")}<h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></article>'
+                        for f in pg["features"])
+        sections.append(f"""<section class="features" id="features"><div class="wrap">
+    {head("Features", "ফিচার", f"What {name} does")}
+    <div class="feature-lead">{cards}</div>
+  </div></section>""")
+    if pg.get("screens"):
+        figs = "".join(f'<figure class="reveal reveal-scale"><a href="{esc(s["src"])}" aria-label="{esc(s.get("caption", "Picture"))}: open the full picture"><img src="{esc(s["src"])}" alt="{esc(s["alt"])}" width="1200" height="750" loading="lazy" decoding="async"></a><figcaption>{esc(s.get("caption", ""))}</figcaption></figure>'
+                       for s in pg["screens"])
+        sections.append(f"""<section class="screens" id="screens"><div class="wrap">
+    {head("Screens", "স্ক্রিন", "What you will see", "Tap a picture to open it full size.")}
+    <div class="shots">{figs}</div>
+  </div></section>""")
+    if pg.get("steps"):
+        sections.append(f"""<section class="setup" id="how"><div class="wrap">
+    {head("How it works", "কীভাবে চলে", "From start to finish")}
+    {steps([(esc(s["title"]), esc(s["text"])) for s in pg["steps"]])}
+  </div></section>""")
+    if pg.get("plans"):
+        plans = ""
+        for pl in pg["plans"]:
+            points = "".join(f"<li>{esc(x)}</li>" for x in pl.get("points", []))
+            best = " best" if pl.get("best") else ""
+            plans += (f'<article class="plan{best} reveal reveal-scale"><h3>{esc(pl["name"])}</h3><p class="amount">{esc(pl["price"])}</p>'
+                      f'<p class="per-month">{esc(pl.get("note", ""))}</p><ul>{points}</ul></article>')
+        sections.append(f"""<section class="pricing" id="pricing"><span class="glow g1"></span><div class="wrap">
+    {head("Plans", "প্ল্যান", "Choose a plan")}
+    <div class="plans n{len(pg["plans"])}">{plans}</div>
+  </div></section>""")
+    if pg.get("faq"):
+        rows = "".join(f'<details class="reveal"><summary>{esc(q["q"])}</summary><p>{esc(q["a"])}</p></details>' for q in pg["faq"])
+        sections.append(f"""<section class="questions" id="questions"><div class="wrap">
+    {head("Questions", "প্রশ্নোত্তর", "Questions and answers")}
+    <div class="faq two">{rows}</div>
+  </div></section>""")
+    cta_block = pg.get("cta") or {"title": f"Questions about {p['name']}?", "text": "Message us. We answer in Bangla or English."}
+    sections.append(f"""<section class="cta-band" id="contact"><div class="wrap"><div class="cta reveal reveal-scale">
+<span class="cta-glow" aria-hidden="true"></span>
+<span class="emblem" aria-hidden="true"><i class="halo"></i><img src="assets/phoenix-small.webp" alt="" width="120" height="121" loading="lazy"></span>
+<h2>{esc(cta_block["title"])}</h2><p>{esc(cta_block["text"])}</p>
+<div class="actions"><a class="btn btn-main" href="{MESSAGE}" rel="noopener">{icon("chat")}Message us</a>
+  <a class="btn btn-line" href="contact.html">More ways to reach us</a></div></div></div></section>""")
+    more_head = head("More from us", "আরও", "Our other products").replace("<h2>", '<h2 id="more-title">')
+    more = f"""<section class="portfolio more-products" id="more" aria-labelledby="more-title"><div class="wrap">
+    {more_head}
+    <div class="pgrid" data-products data-exclude="{esc(p['id'])}" aria-busy="true"></div>
+    <p class="more"><a href="products/index.html">See all products{icon("arrow", "i arrow")}</a></p>
+  </div></section>"""
+    body = f"""
+<section class="hero hero-product tpl-hero">
+  <span class="glow g1"></span><span class="glow g2"></span>{RIBBONS}
+  <div class="wrap split">
+    <div class="copy">
+      {crumbs(("Home", "index.html"), ("Products", "products/index.html"), (name, None))}
+      <p class="product-badge"><img src="assets/emblem.svg" alt="" width="40" height="40"><span><b translate="no">{name}</b>{badge}</span></p>
+      <h1>{esc(pg.get("title") or p["tagline"])}</h1>
+      <p class="lead">{esc(pg.get("summary") or p["description"])}</p>
+      {f'<ul class="pcard-tags">{tags}</ul>' if tags else ""}
+      <div class="actions">{actions}</div>
+    </div>
+    <div class="tpl-art"><img src="{esc(p["thumbnail"])}" alt="{name}: a picture of the product" width="1200" height="750" fetchpriority="high"></div>
+  </div>
+</section>
+{demo}
+{"".join(sections)}
+{more}
+"""
+    software = json_ld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": p["name"],
+                        "applicationCategory": "UtilitiesApplication", "description": p["description"],
+                        "url": ADDRESS + f"products/{p['id']}.html",
+                        "publisher": {"@type": "Organization", "name": "Phoenix Softworks", "url": ADDRESS}})
+    return page(f"products/{p['id']}.html", f"{p['name']}: {p['tagline']}", p["description"], body, "products", head_extra=software,
+                noindex=bool(p.get("demo")))
+
+
+def company_cta():
+    return f"""<section class="cta-band" id="contact"><div class="wrap"><div class="cta reveal reveal-scale">
+<span class="cta-glow" aria-hidden="true"></span>
+<span class="emblem" aria-hidden="true"><i class="halo"></i><img src="assets/phoenix-small.webp" alt="" width="120" height="121" loading="lazy"></span>
+<h2>{t("Questions about our software?", "আমাদের সফটওয়্যার নিয়ে প্রশ্ন?")}</h2>
+<p>{t("Message us about a product, an order or anything else. We answer in Bangla or English.", "প্রোডাক্ট, অর্ডার বা অন্য কিছু নিয়ে মেসেজ করুন। আমরা বাংলা বা ইংরেজিতে উত্তর দিই।")}</p>
+<div class="actions">
+  <a class="btn btn-main" href="{MESSAGE}" rel="noopener">{icon("chat")}{t("Message us", "মেসেজ করুন")}</a>
+  <a class="btn btn-line" href="contact.html">{t("More ways to reach us", "যোগাযোগের আরও উপায়")}</a>
+</div></div></div></section>"""
+
+
 def home():
     organization = json_ld({"@context": "https://schema.org", "@type": "Organization", "name": "Phoenix Softworks",
                             "url": ADDRESS, "logo": ADDRESS + "assets/logo.png", "slogan": "Software That Works for You",
                             "sameAs": ["https://www.facebook.com/PhoenixSoftworksOfficial"]})
-    cards = "".join(product_card(p) for p in products())
-    promises = (("gift", t("Try before you pay", "কেনার আগে ট্রায়াল"), t("A free trial, so you know it works on your PC.", "ফ্রি ট্রায়ালে দেখে নিন আপনার PC-তে ঠিকমতো চলে কিনা।")),
-                ("tag", t("Clear prices", "পরিষ্কার দাম"), t("The price and the licence period are written down before you buy.", "কেনার আগেই দাম ও মেয়াদ লেখা থাকে।")),
-                ("chat", t("Help by message", "মেসেজে সহায়তা"), t("Ask us in Bangla or English on Facebook.", "Facebook-এ বাংলা বা ইংরেজিতে জিজ্ঞেস করুন।")),
-                ("shield", t("Your data stays yours", "আপনার ডাটা আপনারই"), t("We keep only what we need to serve you.", "আমরা শুধু প্রয়োজনীয় তথ্য রাখি।")))
+    company = (("code", t("Made in Bangladesh", "বাংলাদেশে তৈরি"), t("We design, build and support our own software from Bangladesh.", "আমরা বাংলাদেশ থেকে নিজেদের সফটওয়্যার ডিজাইন, তৈরি ও সাপোর্ট করি।")),
+               ("tag", t("Clear prices", "পরিষ্কার দাম"), t("The price and the licence period are written down before you buy.", "কেনার আগেই দাম ও মেয়াদ লেখা থাকে।")),
+               ("chat", t("Help by message", "মেসেজে সহায়তা"), t("Ask us in Bangla or English on Facebook.", "Facebook-এ বাংলা বা ইংরেজিতে জিজ্ঞেস করুন।")),
+               ("shield", t("Your data stays yours", "আপনার ডাটা আপনারই"), t("We keep only what we need to serve you.", "আমরা শুধু প্রয়োজনীয় তথ্যই রাখি।")))
     body = f"""
 {hero()}
 
-<section class="showcase">
+<section class="portfolio" id="products" aria-labelledby="products-title">
   <div class="wrap">
-    {head("Our first product", "আমাদের প্রথম প্রোডাক্ট", t("Meet PalmCursor", "পরিচিত হোন PalmCursor-এর সাথে"))}
-    <div class="products">{cards}</div>
-    <p class="more reveal"><a href="products.html">{t("All our products", "আমাদের সব প্রোডাক্ট")}{icon("arrow", "i arrow")}</a></p>
+    <div class="head"><p class="kicker">{t("Our products", "আমাদের প্রোডাক্ট")}</p><h2 id="products-title">{t("Software we make", "আমাদের তৈরি সফটওয়্যার")}</h2>
+      <p class="lead">{t("Practical programs for everyday use. Pick one to see what it does.", "রোজকার কাজের সফটওয়্যার। কোনটি কী করে দেখতে বেছে নিন।")}</p></div>
+  </div>
+  {SLIDER}
+  <div class="wrap">
+    <p class="more"><a href="products.html">{t("See all products", "সব প্রোডাক্ট দেখুন")}{icon("arrow", "i arrow")}</a></p>
   </div>
 </section>
 
-<section class="promises">
+<section class="company" id="company" aria-labelledby="company-title">
   <div class="wrap">
-    {head("Why Phoenix Softworks", "কেন Phoenix Softworks", t("Simple and honest", "সহজ ও স্বচ্ছ"))}
-    <dl class="promise-list">{"".join(f'<div class="reveal reveal-scale spot">{icon(i, "i big")}<dt>{a}</dt><dd>{b}</dd></div>' for i, a, b in promises)}</dl>
+    <div class="head"><p class="kicker">{t("Company", "কোম্পানি")}</p><h2 id="company-title">{t("Who we are", "আমরা কারা")}</h2>
+      <p class="lead">{t("Phoenix Softworks is a software company in Bangladesh. These are the promises behind every product.", "Phoenix Softworks বাংলাদেশের একটি সফটওয়্যার কোম্পানি। প্রতিটি প্রোডাক্টের পেছনে আমাদের এই প্রতিশ্রুতিগুলো থাকে।")}</p></div>
+    <dl class="promise-list">{"".join(f'<div class="reveal reveal-scale spot">{icon(i, "i big")}<dt>{a}</dt><dd>{b}</dd></div>' for i, a, b in company)}</dl>
   </div>
 </section>
-{cta(t("Ready to start?", "শুরু করতে প্রস্তুত?"), t("Try PalmCursor free, order online any time, or message us. We are happy to help.", "PalmCursor ফ্রি চালিয়ে দেখুন, যেকোনো সময় অনলাইনে অর্ডার করুন, অথবা মেসেজ করুন। আমরা সাহায্য করব।"))}
+
+{company_cta()}
 """
     return page("index.html", "Phoenix Softworks: Software That Works for You",
-                "Practical Windows software from Bangladesh. Try free, order online. Our first product, PalmCursor, turns your phone into your PC's mouse and keyboard.",
-                body, "home", head_extra=organization)
+                "Phoenix Softworks is a software company in Bangladesh. Practical software with clear prices and help in Bangla or English. See our products, starting with PalmCursor.",
+                body, "home", head_extra=organization + '<link rel="preload" href="assets/phoenix.webp" as="image" type="image/webp" fetchpriority="high">\n')
 
 
 def products_page():
-    cards = "".join(product_card(p) for p in products())
     body = f"""
-{page_head("Products", "প্রোডাক্ট", t("Our products", "আমাদের প্রোডাক্ট"), t("Practical software for your Windows PC. Every product has a free trial or a clear price.", "আপনার Windows PC-র জন্য কাজের সফটওয়্যার। প্রতিটিতে ফ্রি ট্রায়াল বা পরিষ্কার দাম আছে।"))}
-<section class="showcase">
+{page_head("Products", "প্রোডাক্ট", t("Our products", "আমাদের প্রোডাক্ট"), t("Practical software for everyday use. Each product has its own page with pictures, prices and a free trial where offered.", "রোজকার কাজের সফটওয়্যার। প্রতিটি প্রোডাক্টের নিজস্ব পেজে ছবি, দাম ও (যেখানে আছে) ফ্রি ট্রায়াল পাবেন।"))}
+<section class="portfolio" aria-labelledby="all-products">
   <div class="wrap">
-    <h2 class="sr-only">{t("Our products", "আমাদের প্রোডাক্ট")}</h2>
-    <div class="products">{cards}{SOON}</div>
+    <h2 class="sr-only" id="all-products">{t("All products", "সব প্রোডাক্ট")}</h2>
+    {PRODUCT_GRID}
   </div>
 </section>
 """
-    return page("products.html", "Products · Phoenix Softworks",
-                "Practical Windows software from Phoenix Softworks. Our first product, PalmCursor, turns your phone into your PC's mouse and keyboard.",
+    return page("products/index.html", "Products · Phoenix Softworks",
+                "Software from Phoenix Softworks, Bangladesh. Our first product, PalmCursor, turns your phone into your PC's mouse and keyboard.",
                 body, "products")
 
 
@@ -435,6 +604,42 @@ def contact():
 
 # ---------------------------------------------------------------- PalmCursor
 
+# The two Facebook reels on the PalmCursor page. "id" is the number in the reel's address
+# (https://www.facebook.com/reel/<id>). To change a video, change its id here and run the build.
+REELS = [
+    {"id": "1641029227246766", "title": "PalmCursor in forty seconds", "text": "What it does and how it feels, in under a minute.",
+     "poster": "assets/palmcursor/reel-overview.webp", "alt": "Cover of the video: PalmCursor in forty seconds"},
+    {"id": "1157682527178541", "title": "How to install it", "text": "Six easy steps, from the download to the first click.",
+     "poster": "assets/palmcursor/reel-install.webp", "alt": "Cover of the video: how to install PalmCursor, showing the installer window"},
+]
+
+
+def reels():
+    """A player for upright Facebook reels. Nothing is loaded from Facebook until the visitor presses play
+    (the cover is one of our own pictures), so the page itself still has no cookies and no trackers."""
+    def url(r):
+        return f"https://www.facebook.com/reel/{r['id']}/"
+    first = REELS[0]
+    picks = "".join(f'''<a class="reel-pick{" on" if i == 0 else ""}" href="{url(r)}" target="_blank" rel="noopener" data-reel="{r["id"]}" data-poster="{r["poster"]}" data-alt="{html.escape(r["alt"])}" data-title="{html.escape(r["title"])}">
+        <img src="{r["poster"]}" alt="" width="540" height="960" loading="lazy">
+        <span><b>{html.escape(r["title"])}</b><small>{html.escape(r["text"])}</small></span></a>''' for i, r in enumerate(REELS))
+    return f'''<div class="reels-grid" data-reels>
+      <div class="reel-player reveal reveal-scale">
+        <div class="reel-frame" data-frame>
+          <a class="reel-cover" href="{url(first)}" target="_blank" rel="noopener" aria-label="Play the video: {html.escape(first["title"])}">
+            <img src="{first["poster"]}" alt="{html.escape(first["alt"])}" width="540" height="960" fetchpriority="low">
+            <span class="reel-play" aria-hidden="true"><i class="ring"></i><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+          </a>
+        </div>
+      </div>
+      <div class="reel-side">
+        <div class="reel-list" role="group" aria-label="Choose a video">{picks}</div>
+        <p class="reel-note">The videos play from our Facebook page. Nothing is loaded from Facebook until you press play.
+          <a class="reel-open" href="{url(first)}" target="_blank" rel="noopener">Open this video on Facebook</a></p>
+      </div>
+    </div>'''
+
+
 def palmcursor():
     lead_features = (("pointer", "Touchpad and clicks", "টাচপ্যাড ও ক্লিক", "Move, tap, right click and scroll with your fingers.", "আঙুল দিয়ে কার্সর, ক্লিক, রাইট ক্লিক ও স্ক্রল।"),
                      ("keys", "Bangla and English typing", "বাংলা-ইংরেজি টাইপিং", "Type on the PC with your phone's own keyboard.", "ফোনের নিজের কীবোর্ড দিয়ে PC-তে টাইপ করুন।"),
@@ -447,24 +652,7 @@ def palmcursor():
                      ("phone", "No app on the phone", "ফোনে অ্যাপ লাগে না", "It opens in the phone's browser.", "ফোনের ব্রাউজারেই চলে।"))
     shots = (("phone-main", "Touchpad", "টাচপ্যাড"), ("phone-keys", "Keys", "কী"), ("phone-media", "Media", "মিডিয়া"),
              ("phone-screen", "Screen view", "স্ক্রিন ভিউ"), ("phone-clipboard", "Clipboard", "ক্লিপবোর্ড"), ("phone-power", "Power", "পাওয়ার"))
-    faq = (
-        ("Does it work over the internet?", "ইন্টারনেটের মাধ্যমে চলে?",
-         "No. The PC and the phone must be on the same Wi-Fi. That is also why your data stays at home.", "না। PC আর ফোন একই Wi-Fi-তে থাকতে হবে। তাই আপনার ডাটা আপনার কাছেই থাকে।"),
-        ("Which phones are supported?", "কোন ফোনে চলে?",
-         "Android phones with the Chrome browser. We do not promise iPhone support.", "Chrome ব্রাউজার আছে এমন Android ফোন। iPhone-এর নিশ্চয়তা আমরা দিই না।"),
-        ("The phone says the connection is not private. Is that normal?", "ফোনে “connection is not private” দেখাচ্ছে, স্বাভাবিক?",
-         "Yes, the first time. Your own PC makes the certificate. Tap Advanced, then Proceed. You can compare the security code shown on the PC. See it with pictures in the <a href=\"palmcursor-quick-start.html#connect\">Quick Start</a>.", "হ্যাঁ, প্রথমবার। সার্টিফিকেটটি আপনার PC নিজেই তৈরি করে। Advanced → Proceed চাপুন। PC-তে দেখানো security code মিলিয়ে নিতে পারেন। ছবিসহ <a href=\"palmcursor-quick-start.html#connect\">দ্রুত গাইডে</a> দেখুন।"),
-        ("Windows says it protected my PC. What do I do?", "Windows “protected your PC” দেখাচ্ছে?",
-         "The installer is not signed with a paid certificate yet, so Windows may warn. If you got the file from the PalmCursor download page or from us, choose More info, then Run anyway.", "ইনস্টলারটি এখনো পেইড সার্টিফিকেটে সাইন করা নয়, তাই Windows সতর্ক করতে পারে। ফাইলটি PalmCursor-এর ডাউনলোড পেজ বা আমাদের থেকে পেলে More info → Run anyway দিন।"),
-        ("Can I install it on the phone as an app?", "ফোনে অ্যাপ হিসেবে ইনস্টল করা যায়?",
-         "You can add it to the home screen as a shortcut. The browser does not offer a full install.", "Home screen-এ শর্টকাট রাখতে পারবেন। পূর্ণ ইনস্টল ব্রাউজার দেয় না।"),
-        ("I changed my PC or reinstalled Windows.", "PC বদলেছি বা Windows নতুন করে দিয়েছি।",
-         "On the order page choose New PC, then enter your licence number and the new Device ID. It is free and the end date stays the same.", "অর্ডার পেজে New PC বেছে নিন, লাইসেন্স নম্বর ও নতুন Device ID দিন। টাকা লাগে না, মেয়াদ একই থাকে।"),
-        ("How do I renew?", "কীভাবে রিনিউ করব?",
-         "On the order page choose Renewal and enter your licence number and Device ID. Renewing early loses no time.", "অর্ডার পেজে Renewal বেছে নিন, লাইসেন্স নম্বর ও Device ID দিন। শেষ হওয়ার আগে রিনিউ করলে সময় নষ্ট হয় না।"),
-        ("Can I get a refund?", "টাকা ফেরত পাওয়া যায়?",
-         "Please use the free trial first. After a key is delivered, payment is not refunded unless the key cannot be made to work on your PC or the law requires it.", "আগে ফ্রি ট্রায়াল করে নিন। কী দেওয়ার পর টাকা ফেরত হয় না, যদি না কী আপনার PC-তে চালানো অসম্ভব হয় বা আইনে প্রয়োজন হয়।"),
-    )
+    faq = PC_FAQ
     setup = ((t("Install on the PC", "PC-তে ইনস্টল করুন"), t("Download the setup file from the PalmCursor download page, run it and press Install.", "PalmCursor-এর ডাউনলোড পেজ থেকে ফাইলটি নিয়ে চালান এবং Install চাপুন।")),
              (t("Open the address", "ঠিকানাটি খুলুন"), t("On the same Wi-Fi, type the address the PC shows into Chrome.", "একই Wi-Fi-তে, PC-তে দেখানো ঠিকানাটি Chrome-এ লিখুন।")),
              (t("Enter the PIN", "PIN দিন"), t("Type the PIN from the PC. Your phone is now the remote.", "PC-র PIN দিন। ফোনই এখন রিমোট।")))
@@ -472,9 +660,6 @@ def palmcursor():
     def buy(cls, label, href=ORDER):
         return f'<a class="btn {cls}" href="{href}" rel="noopener">{label}</a>'
 
-    gallery = "".join(
-        f'<figure class="reveal reveal-scale"><a href="assets/palmcursor/{f}.png" aria-label="{en}: open the full picture">{phone_shot(f, "Phone screen: " + en)}</a><figcaption>{t(en, bn)}</figcaption></figure>'
-        for f, en, bn in shots)
     body = f"""
 <section class="hero hero-product">
   <span class="glow g1"></span><span class="glow g2"></span>{RIBBONS}
@@ -487,6 +672,7 @@ def palmcursor():
                         "মুভি দেখতে দেখতে বারবার উঠতে হচ্ছে? হাতের Android ফোন দিয়েই সোফা থেকে PC চালান। ফোনে কোনো অ্যাপ ইনস্টল লাগে না।")}</p>
       <div class="actions">
         {buy("btn-main", icon("download") + t("Download free trial", "ফ্রি ট্রায়াল ডাউনলোড"), "palmcursor-download.html")}
+        <a class="btn btn-line" href="#pricing">{icon("tag")}{t("Order now", "এখনই অর্ডার করুন")}</a>
         <a class="btn btn-line" href="#video">{icon("play")}{t("Watch the video", "ভিডিও দেখুন")}</a>
       </div>
     </div>
@@ -497,31 +683,10 @@ def palmcursor():
   </div>
 </section>
 
-<section class="film" id="video">
+<section class="film reels" id="video">
   <div class="wrap">
-    {head("See it", "দেখে নিন", t("PalmCursor in forty seconds", "চল্লিশ সেকেন্ডে PalmCursor"))}
-    <div class="film-frame reveal reveal-scale"><video controls preload="none" playsinline poster="assets/palmcursor/promo-poster.webp" width="1080" height="1350" aria-label="{t("PalmCursor in forty seconds", "চল্লিশ সেকেন্ডে PalmCursor")}">
-      <source src="assets/palmcursor/promo.mp4" type="video/mp4">
-    </video><button class="play" type="button" aria-label="{t("Play the video", "ভিডিও চালান")}"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button></div>
-  </div>
-</section>
-
-<section class="features">
-  <div class="wrap">
-    {head("Features", "ফিচার", t("Everything from your hand", "সবকিছু হাতের মুঠোয়"))}
-    <div class="feature-lead">{"".join(f'<article class="reveal reveal-scale spot">{icon(i, "i big")}<h3>{t(en, bn)}</h3><p>{t(a, ab)}</p></article>' for i, en, bn, a, ab in lead_features)}</div>
-    <ul class="feature-more">{"".join(f'<li class="reveal spot">{icon(i)}<div><h3>{t(en, bn)}</h3><p>{t(a, ab)}</p></div></li>' for i, en, bn, a, ab in more_features)}</ul>
-  </div>
-</section>
-
-<section class="screens">
-  <div class="wrap">
-    {head("Screens", "স্ক্রিন", t("What you will see", "যা দেখবেন"), t("Tap a picture to open it full size.", "বড় করে দেখতে ছবিতে চাপুন।"))}
-    <div class="gallery" tabindex="0" role="group" aria-label="{t("Phone screens", "ফোনের স্ক্রিন")}">{gallery}</div>
-    <div class="windows">
-      <figure class="reveal reveal-scale"><a href="assets/palmcursor/pc-phones.png" aria-label="Approved phones: open the full picture">{window_shot("pc-phones", "The list of approved phones on the PC")}</a><figcaption>{t("Choose which phones are allowed", "কোন ফোন যুক্ত থাকবে আপনিই ঠিক করুন")}</figcaption></figure>
-      <figure class="reveal reveal-scale"><a href="assets/palmcursor/pc-settings.png" aria-label="Settings: open the full picture">{window_shot("pc-settings", "The settings page on the PC")}</a><figcaption>{t("Decide what phones may do", "ফোন কী কী করতে পারবে ঠিক করুন")}</figcaption></figure>
-    </div>
+    {head("See it", "দেখে নিন", t("Watch PalmCursor", "PalmCursor দেখুন"), t("Two short videos from our Facebook page.", "আমাদের ফেসবুক পেজের দুটি ছোট ভিডিও।"))}
+    {reels()}
   </div>
 </section>
 
@@ -531,6 +696,14 @@ def palmcursor():
     {LINK_ART}
     {steps(setup)}
     <p class="needs reveal">{t("You need: a Windows 10 or 11 PC, an Android phone with Chrome, and both on the same Wi-Fi. <a href=\"palmcursor-quick-start.html\">Read the Quick Start guide</a> for every step, with pictures.", "লাগবে: Windows 10/11 PC, Chrome-সহ Android ফোন, এবং দুটোই একই Wi-Fi-তে। ছবিসহ প্রতিটি ধাপ <a href=\"palmcursor-quick-start.html\">দ্রুত গাইডে</a> দেখুন।")}</p>
+  </div>
+</section>
+
+<section class="features">
+  <div class="wrap">
+    {head("Features", "ফিচার", t("Everything from your hand", "সবকিছু হাতের মুঠোয়"))}
+    <div class="feature-lead">{"".join(f'<article class="reveal reveal-scale spot">{icon(i, "i big")}<h3>{t(en, bn)}</h3><p>{t(a, ab)}</p></article>' for i, en, bn, a, ab in lead_features)}</div>
+    <ul class="feature-more">{"".join(f'<li class="reveal spot">{icon(i)}<div><h3>{t(en, bn)}</h3><p>{t(a, ab)}</p></div></li>' for i, en, bn, a, ab in more_features)}</ul>
   </div>
 </section>
 
@@ -567,19 +740,20 @@ def palmcursor():
 </section>
 
 <section class="questions" id="questions">
-  <div class="wrap narrow">
+  <div class="wrap">
     {head("Questions", "প্রশ্নোত্তর", t("Before you buy", "কেনার আগে"))}
-    <div class="faq">{"".join(f'<details class="reveal"><summary>{t(q, qb)}</summary><p>{t(a, ab)}</p></details>' for q, qb, a, ab in faq)}</div>
+    <div class="faq two">{"".join(f'<details class="reveal"><summary>{t(q, qb)}</summary><p>{t(a, ab)}</p></details>' for q, qb, a, ab in faq)}</div>
   </div>
 </section>
 {cta(t("Try PalmCursor free for a day", "এক দিন ফ্রি চালিয়ে দেখুন"), t("Download it, try it for a day, and order a licence when you are happy.", "ডাউনলোড করে এক দিন চালান, পছন্দ হলে লাইসেন্স অর্ডার করুন।"))}
 """
     software = json_ld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PalmCursor",
                         "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11",
+        "offers": {"@type": "AggregateOffer", "priceCurrency": "BDT", "lowPrice": "99", "highPrice": "799", "offerCount": "3"},
                         "description": "Use an Android phone on the same Wi-Fi as the mouse, keyboard and screen viewer of a Windows PC.",
                         "url": ADDRESS + "palmcursor.html", "image": ADDRESS + "assets/og.png",
                         "publisher": {"@type": "Organization", "name": "Phoenix Softworks", "url": ADDRESS}})
-    return page("palmcursor.html", "PalmCursor: your phone is your PC's mouse and keyboard",
+    return page("products/palmcursor.html", "PalmCursor: your phone is your PC's mouse and keyboard",
                 "Control a Windows 10 or 11 PC from an Android phone on the same Wi-Fi: touchpad, Bangla and English typing, screen view and more. Free 1-day trial.",
                 body, "products", head_extra=software)
 
@@ -620,16 +794,17 @@ def palmcursor_download():
   {whatsapp_button()}
 </div>""")
     body = with_crumbs(body, ((t("Home", "হোম"), "index.html"), (t("Products", "প্রোডাক্ট"), "products.html"), ("PalmCursor", "palmcursor.html"), (t("Download", "ডাউনলোড"), None)))
-    return page("palmcursor-download.html", "Download PalmCursor free trial · Phoenix Softworks",
+    return page("products/palmcursor-download.html", "Download PalmCursor free trial · Phoenix Softworks",
                 "Download PalmCursor for Windows 10 and 11, try it free for a day, then order a licence online.", body, "products")
 
 
 def old_address(target):
-    """The page that used to be at another address: sends visitors on, and tells search engines not to keep it."""
+    """The page that used to be at another address: sends visitors on (keeping ?lang=bn and #places), and tells search engines not to keep it."""
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moved · Phoenix Softworks</title><meta name="robots" content="noindex"><meta name="theme-color" content="#070919">
 <link rel="canonical" href="{ADDRESS}{target}"><meta http-equiv="refresh" content="0; url={target}">
+<script>location.replace({json.dumps(target)} + location.search + location.hash)</script>
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#070919;color:#f4f0ff;font:16px/1.6 system-ui,sans-serif;text-align:center}}a{{color:#c86bfa}}</style></head>
 <body><p>This page has moved. <a href="{target}">Continue to the new page</a>.</p></body></html>
 """
@@ -823,7 +998,7 @@ def quick_start():
 </div></section>
 {cta(t("Ready to start?", "শুরু করতে প্রস্তুত?"), t("Download PalmCursor, try it free for a day, and order when you are happy.", "PalmCursor ডাউনলোড করে এক দিন ফ্রি চালান, পছন্দ হলে অর্ডার করুন।"))}
 """
-    return page("palmcursor-quick-start.html", "PalmCursor Quick Start · Phoenix Softworks",
+    return page("products/palmcursor-quick-start.html", "PalmCursor Quick Start · Phoenix Softworks",
                 "Step by step, with pictures: install PalmCursor, connect your Android phone, try it free, order a licence and fix common problems. In English and Bangla.",
                 body, "products")
 
@@ -881,15 +1056,16 @@ def palmcursor_terms():
                     f"{html.escape(version)}. These are the terms you accept when you install PalmCursor. They decide how you may use PalmCursor. Our <a href=\"terms.html\">general terms</a> explain how we sell.",
                     f'<div class="terms">{"".join(out)}</div>')
     body = with_crumbs(body, ((t("Home", "হোম"), "index.html"), (t("Products", "প্রোডাক্ট"), "products.html"), ("PalmCursor", "palmcursor.html"), (t("Licence terms", "লাইসেন্স শর্তাবলি"), None)))
-    return page("palmcursor-terms.html", "PalmCursor Licence Terms · Phoenix Softworks", "The terms and licence agreement you accept when you install PalmCursor.", body, "products")
+    return page("products/palmcursor-terms.html", "PalmCursor Licence Terms · Phoenix Softworks", "The terms and licence agreement you accept when you install PalmCursor.", body, "products")
 
 
 def privacy():
     choice = " If you choose Bangla or English, your browser remembers that choice on your own device." if BANGLA else ""
     body = doc_page("Privacy", "Last updated: 16 December 2026.", f"""
 <h2>This website</h2>
-<p>This site has no accounts, forms, advertising, analytics or cookies.{choice}</p>
+<p>This site has no accounts, forms, advertising, analytics or cookies of its own.{choice}</p>
 <p>The site is hosted by GitHub Pages. GitHub records the IP address of visitors for security, under GitHub's own privacy statement.</p>
+<p>The videos on the PalmCursor page are Facebook videos. We show one of our own pictures first, and nothing is loaded from Facebook until you press play. After that, Facebook shows the video and handles it under its own privacy policy, and may set its own cookies.</p>
 <p>The Download and contact buttons look up our current links from our own order page, which is hosted by Cloudflare. Nothing about you is sent with that request, apart from what any web request carries, such as your IP address.</p>
 <h2>Our software</h2>
 <p>Each product&rsquo;s licence terms say what it keeps and what it sends. Our first product, PalmCursor, works on your own network. It does not send your screen, clipboard, typing or any other data to us, and it has no advertising or tracking. What it keeps is stored on your PC: your settings and PIN, the names of approved phones, an activity log, its certificate, your licence key and the date your trial started. The <a href="palmcursor-terms.html">PalmCursor licence terms</a> give the full list.</p>
@@ -906,23 +1082,31 @@ def privacy():
 
 def not_found():
     body = f"""<section class="lost"><span class="glow g1"></span><div class="wrap">
-<img src="{ADDRESS}assets/mark.webp" alt="" width="160" height="160">
+<span class="emblem" aria-hidden="true"><i class="halo"></i><img src="{ADDRESS}assets/phoenix-small.webp" alt="" width="180" height="182"></span>
 <h1>404</h1><p class="lead">{t("This page is not here.", "এই পেজটি নেই।")}</p>
 <div class="actions"><a class="btn btn-main" href="{ADDRESS}">{t("Go to the home page", "হোম পেজে যান")}</a></div></div></section>"""
     # served for any missing address, at any depth: its links must be absolute
     return page("404.html", "Page not found · Phoenix Softworks", "The page you were looking for is not here. Go back to the Phoenix Softworks home page.", body, root=ADDRESS)
 
 
-PAGES = (("index.html", home), ("products.html", products_page), ("how-to-buy.html", how_to_buy), ("contact.html", contact),
-         ("palmcursor.html", palmcursor), ("palmcursor-download.html", palmcursor_download),
-         ("palmcursor-quick-start.html", quick_start), ("palmcursor-terms.html", palmcursor_terms), ("terms.html", terms), ("privacy.html", privacy), ("404.html", not_found))
-SEARCHABLE = ("", "products.html", "how-to-buy.html", "contact.html", "palmcursor.html", "palmcursor-download.html",
-              "palmcursor-quick-start.html", "palmcursor-terms.html", "terms.html", "privacy.html")
-MOVED = {"get.html": "palmcursor-download.html"}  # addresses that were live before and now lead on
+TEMPLATED = [p for p in load_products() if p.get("page")]      # products written from the master template
+PAGES = (("index.html", home), ("products/index.html", products_page), ("how-to-buy.html", how_to_buy), ("contact.html", contact),
+         *[(f"products/{p['id']}.html", (lambda p=p: product_page(p))) for p in TEMPLATED],
+         ("products/palmcursor.html", palmcursor), ("products/palmcursor-download.html", palmcursor_download),
+         ("products/palmcursor-quick-start.html", quick_start), ("products/palmcursor-terms.html", palmcursor_terms),
+         ("terms.html", terms), ("privacy.html", privacy), ("404.html", not_found))
+SEARCHABLE = ("", "products/", "how-to-buy.html", "contact.html",
+              *[f"products/{p['id']}.html" for p in TEMPLATED if not p.get("demo")], "products/palmcursor.html", "products/palmcursor-download.html",
+              "products/palmcursor-quick-start.html", "products/palmcursor-terms.html", "terms.html", "privacy.html")
+# addresses that were live before and now lead on (each keeps ?lang=bn and #places)
+MOVED = {"get.html": "products/palmcursor-download.html", "products.html": "products/",
+         "palmcursor.html": "products/palmcursor.html", "palmcursor-download.html": "products/palmcursor-download.html",
+         "palmcursor-quick-start.html": "products/palmcursor-quick-start.html", "palmcursor-terms.html": "products/palmcursor-terms.html"}
 
 
 def main():
     for name, make in PAGES:
+        (ROOT / name).parent.mkdir(exist_ok=True)
         (ROOT / name).write_text(make(), encoding="utf-8", newline="\n")
         print("wrote", name)
     for old, new in MOVED.items():
