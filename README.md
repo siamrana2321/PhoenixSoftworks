@@ -12,7 +12,7 @@ The site is in English only.
 | `products/palmcursor-download.html` | PalmCursor's download page: the installer, the free-trial steps, the Windows and Chrome warnings explained, how to order, renew or move to a new PC |
 | `products/palmcursor-quick-start.html` | PalmCursor's Quick Start guide (install, connect, free trial and buying, using it, problems), with a contents bar and an **English / Bangla** switch (`?lang=bn` makes a shareable Bangla link). The two warning screens are drawings in the site's own CSS (`.qs-win`, `.qs-ph`); the rest are real screenshots (`assets/palmcursor/qs-*.png`). It is written in `quick_start()` in `tools/build.py`; every sentence is given in both languages by `bi(en, bn)` |
 | `products/palmcursor-terms.html` | PalmCursor's licence terms (from `tools/palmcursor-terms.txt`, a copy of the program's `EULA.txt`) |
-| `how-to-buy.html` | How to buy: the four steps and what to know before ordering (linked from the footer) |
+| `how-to-buy.html` | How to buy: the four steps and what to know before ordering (in the menu and the footer) |
 | `contact.html` | Contact: Messenger, WhatsApp (shown when set), the order form |
 | `terms.html` | the company's own **Terms of Use and Sale** (orders, payment, licence keys, trials, refunds, support). Not about one product |
 | `privacy.html` | what the site, the order page and our software do with information |
@@ -26,7 +26,7 @@ The site is in English only.
 
 | What | Where it comes from |
 |---|---|
-| the product **slider** on the home page (edge to edge, centred, it loops round with no end; swipe, drag, arrows, dots and a gentle auto-advance that stops once someone uses it) | `assets/js/portfolio.js` reads the list in the browser |
+| the product **slider** on the home page (edge to edge, centred, it loops round with no end; swipe, drag, arrows and dots; the auto-advance is switched off, set `AUTOPLAY` to `true` at the top of `portfolio.js` to bring it back) | `assets/js/portfolio.js` reads the list in the browser |
 | the **cards** on the Products page and the "Our other products" cards at the bottom of every product page | the same |
 | each product's **own page**, `products/<id>.html`, and its entry in `sitemap.xml` | `python tools/build.py` writes it from the **master template** (`product_page()` in `tools/build.py`) |
 
@@ -41,7 +41,8 @@ fields and the `page` block) are described in the comment at the top of `assets/
 3. Run `python tools/build.py`. The page, the card, the slide and the sitemap entry now exist.
 
 Two **sample products**, *Demo One* and *Demo Two*, are in the list so you can see everything working. They are marked `"demo": true`
-(their pages carry a notice and are kept out of search engines and the sitemap). **Delete their two objects from the list, and the
+(their pages carry a notice and are kept out of search engines and the sitemap). On the home page and the Products page they show as
+blurred cards under a frosted "Coming soon" pane, with none of their real words or pictures drawn. Remove `"demo": true` and they become normal cards. **Delete their two objects from the list, and the
 `assets/demo-one` and `assets/demo-two` folders, when you no longer need them.**
 
 A product that is not ready can be `"status": "coming-soon"` with `"url": ""`: it gets a card and a slide with no link.
@@ -61,7 +62,7 @@ JavaScript a visitor gets a link to PalmCursor and to the Products page.
 
 ## Orders, downloads and contact buttons
 
-**This is a company site that will hold many products.** The menu is Home, Products, Company and a Contact us button; no single product is ever a menu item. On the home page the menu scrolls to the parts of the page and marks the one you are reading; on other pages it links back. How to buy is in the footer and on the product pages. Moving between pages fades instead of flashing. Product pages show where you are with a breadcrumb (Home › Products › PalmCursor). Every page has a back-to-the-top button (it appears after a few screens), and moving between pages fades instead of flashing (browsers that cannot do that just load the page). Each
+**This is a company site that will hold many products.** The menu is Home, Products, Company, How to buy and a Contact us button; no single product is ever a menu item. On the home page the menu scrolls to the parts of the page and marks the one you are reading; on other pages it links back. How to buy is in the footer and on the product pages. Moving between pages fades instead of flashing. Product pages show where you are with a breadcrumb (Home › Products › PalmCursor). Every page has a back-to-the-top button (it appears after a few screens), and moving between pages fades instead of flashing (browsers that cannot do that just load the page). Each
 product gets its **own** pages in `products/`: `palmcursor.html` (the product), `palmcursor-download.html` (its download),
 `palmcursor-quick-start.html` (its guide) and `palmcursor-terms.html` (its licence terms). The company pages (`index.html`, `terms.html`, `privacy.html`) stay
 general. To add a product, add it to `assets/js/products.js` (see above), copy those product functions in `tools/build.py` for its pages, and give its terms their own
@@ -186,3 +187,12 @@ Only a product that needs something the template does not have (like PalmCursor'
 `window_shot("name", "description")` shows a Windows picture on a laptop and
 `phone_shot("name", "description")` shows a phone picture in a phone; put the pictures in
 `assets/<product>/` and change the folder in those two functions if needed.
+
+**How the pages connect (17 Dec 2026).** Every page has the menu, the footer and a breadcrumb trail (Home > Products > PalmCursor ...).
+The four PalmCursor pages (overview, download, Quick Start, licence terms) share one top, built by `pc_top()` in `tools/build.py`: the breadcrumbs, then a
+bar with the product on the left and its four pages on the right. Do not put breadcrumbs or the product badge in those pages' own headings; `pc_top()`
+takes them out and puts them in the bar. Every page uses the same width (`--wrap`) between the same two edges: the header, the PalmCursor bar, the headings and the text. Do not narrow a page.
+Terms, Privacy and licence terms are plain documents built by `doc_page()`: the title, then one panel with the intro and the numbered text. All their
+paragraphs are justified (`text-align: justify` with hyphenation, in `css/style.css`); the capital-letter headings of the licence terms are set as sentences.
+The space between parts of a page is set once, at the end of `css/style.css`
+("rhythm"): every second part sits on a soft band. When you add a page, give it a breadcrumb and put it in the menu or the footer, so that nothing is a dead end.

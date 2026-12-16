@@ -4,6 +4,7 @@
 var products = window.PHOENIX_PRODUCTS || [];
 const root = new URL('../../', document.currentScript.src);          // the top folder of the site, wherever it is served from
 const here = p => new URL(p, root).href;
+const AUTOPLAY = false;                                  // set to true to let the home slider advance by itself every 7 seconds
 const LABEL = { 'live': 'Live', 'beta': 'Beta', 'coming-soon': 'Coming soon' };
 
 function el(tag, cls, text) {
@@ -13,7 +14,53 @@ function el(tag, cls, text) {
   return e;
 }
 
+
+/* A sample product ("demo": true in products.js) is shown sealed: plain blurred shapes under a frosted "Coming soon" pane.
+   It draws none of the product's own words or pictures, so nothing behind the pane can be read or guessed. */
+const sealed = p => p.demo === true;
+function bars(widths, cls) {
+  const box = el('div', 'ghost ' + (cls || ''));
+  box.setAttribute('aria-hidden', 'true');
+  for (const w of widths) { const b = el('span'); b.style.width = w; box.append(b); }
+  return box;
+}
+function seal() {
+  const s = el('div', 'seal');
+  s.innerHTML = '<span class="seal-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>';
+  s.append(el('strong', 'seal-title', 'Coming soon'), el('span', 'seal-text', 'Something new from Phoenix Softworks is on its way.'));
+  return s;
+}
+function sealedCard() {
+  const art = el('article', 'pcard sealed reveal reveal-scale');
+  art.dataset.status = 'sealed';
+  art.setAttribute('role', 'group');
+  art.setAttribute('aria-label', 'A new product, coming soon');
+  const thumb = el('div', 'pcard-thumb ghost-art');
+  thumb.setAttribute('aria-hidden', 'true');
+  thumb.append(el('i'), el('i'), el('i'));
+  const body = el('div', 'pcard-body');
+  body.append(bars(['28%'], 'g-pill'), bars(['62%'], 'g-name'), bars(['88%'], 'g-line'), bars(['100%', '74%'], 'g-line'), bars(['22%', '18%', '26%'], 'g-tags'));
+  art.append(thumb, body, seal());
+  return art;
+}
+function sealedSlide(i, n) {
+  const s = el('article', 'pslide sealed');
+  s.dataset.status = 'sealed';
+  s.setAttribute('role', 'group');
+  s.setAttribute('aria-roledescription', 'slide');
+  s.setAttribute('aria-label', (i + 1) + ' of ' + n + ': coming soon');
+  const copy = el('div', 'pslide-copy');
+  copy.setAttribute('aria-hidden', 'true');
+  copy.append(bars(['120px'], 'g-pill'), bars(['72%'], 'g-big'), bars(['92%'], 'g-line'), bars(['100%', '96%', '60%'], 'g-line'), bars(['70px', '58px', '82px'], 'g-tags'), bars(['180px'], 'g-btn'));
+  const art = el('div', 'pslide-art ghost-art');
+  art.setAttribute('aria-hidden', 'true');
+  art.append(el('i'), el('i'), el('i'));
+  s.append(copy, art, seal());
+  return s;
+}
+
 function card(p) {
+  if (sealed(p)) return sealedCard();
   const status = LABEL[p.status] ? p.status : 'coming-soon';
   const open = status !== 'coming-soon' && p.url;
   const art = el('article', 'pcard reveal reveal-scale');
@@ -58,6 +105,7 @@ for (const grid of document.querySelectorAll('[data-products]')) {
 
 /* ---- the home page's product slider: one product at a time, swipe, arrows, tabs, a gentle auto-advance ---- */
 function slide(p, i, n) {
+  if (sealed(p)) return sealedSlide(i, n);
   const status = LABEL[p.status] ? p.status : 'coming-soon';
   const open = status !== 'coming-soon' && p.url;
   const s = el('article', 'pslide');
@@ -128,7 +176,7 @@ for (const box of document.querySelectorAll('[data-slider]')) {
   items.forEach(s => s.setAttribute('aria-hidden', 'true'));
   track.append(...items);
   const dotBtns = products.map((p, i) => {
-    const b = el('button', 'pslider-dot'); b.type = 'button'; b.setAttribute('aria-label', 'Show ' + p.name);
+    const b = el('button', 'pslider-dot'); b.type = 'button'; b.setAttribute('aria-label', 'Show ' + (sealed(p) ? 'a product that is coming soon' : p.name));
     b.addEventListener('click', () => { stop(); let d = (i - pos % n + n) % n; if (d > n / 2) d -= n; goto(pos + d); });
     dots.append(b);
     return b;
@@ -173,7 +221,7 @@ for (const box of document.querySelectorAll('[data-slider]')) {
     requestAnimationFrame(() => requestAnimationFrame(() => track.classList.remove('jump')));
   }
   function play() {
-    if (reduce.matches) return;
+    if (!AUTOPLAY || reduce.matches) return;
     playing = true;
     clearInterval(timer);
     timer = setInterval(() => { if (!document.hidden && visible) goto(pos + 1); }, 7000);

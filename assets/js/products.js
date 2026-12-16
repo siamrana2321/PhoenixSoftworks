@@ -20,7 +20,8 @@
     thumbnail    a picture, 1200 x 750 pixels (see tools/make_demo_art.py for an example)
     url          the product's page. Leave "" while it is coming soon (the card then has no link)
     tags         a few short words, for example the platform
-    demo         true marks a sample product (a notice is shown on its page). Remove it for a real one
+    demo         true marks a sample product. Its card and slide are shown sealed behind a blurred "Coming soon" pane (none of its words or pictures are drawn),
+                 and its own page carries a demo notice. Remove it for a real product
 
   Page fields (the master template, tools/build.py -> product_page). Leave out what a product does not have.
     page.title      the big heading (the tagline is used if left out)

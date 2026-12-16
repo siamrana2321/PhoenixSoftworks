@@ -88,16 +88,20 @@ def page(name, title, description, body, current="", root="", head_extra="", noi
         def link(href, en, bn, key):
             return f'<a href="{href}" data-spy="{key}">{t(en, bn)}</a>'
         nav = "".join((link("#top", "Home", "হোম", "top"), link("#products", "Products", "প্রোডাক্ট", "products"),
-                       link("#company", "Company", "কোম্পানি", "company")))
+                       link("#company", "Company", "কোম্পানি", "company"),
+                       f'<a href="how-to-buy.html">{t("How to buy", "কীভাবে কিনবেন")}</a>'))
     else:
         nav = "".join((link("index.html", "Home", "হোম", "home"), link("products/index.html", "Products", "প্রোডাক্ট", "products"),
-                       link("index.html#company", "Company", "কোম্পানি", "company")))
+                       link("index.html#company", "Company", "কোম্পানি", "company"),
+                       link("how-to-buy.html", "How to buy", "কীভাবে কিনবেন", "how")))
     contact_mark = ' aria-current="page"' if current == "contact" else ""
     contact_href = "#contact" if name == "index.html" else root + "contact.html"
     contact_button = f'<a class="btn btn-main btn-small" href="{contact_href}"{contact_mark}>{t("Contact us", "যোগাযোগ")}</a>'
     switch = '<button class="lang" type="button">বাংলা</button>' if BANGLA else ""
     address = ADDRESS + {"index.html": "", "products/index.html": "products/"}.get(name, name)
     robots = '<meta name="robots" content="noindex">\n' if noindex else ""
+    if name in ("products/palmcursor.html", "products/palmcursor-download.html", "products/palmcursor-quick-start.html", "products/palmcursor-terms.html"):
+        body = pc_top(body, name)
     doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -158,7 +162,7 @@ def page(name, title, description, body, current="", root="", head_extra="", noi
     </a>
     <nav class="foot-links" aria-label="{t("Company", "কোম্পানি")}">
       <a href="{root}products/index.html">{t("Products", "প্রোডাক্ট")}</a>
-      <a href="{root}index.html#company">{t("About us", "আমাদের সম্পর্কে")}</a>
+      <a href="{root}index.html#company">{t("Company", "কোম্পানি")}</a>
       <a href="{root}how-to-buy.html">{t("How to buy", "কীভাবে কিনবেন")}</a>
       <a href="{root}contact.html">{t("Contact", "যোগাযোগ")}</a>
       <a href="{PAGE}" rel="noopener">Facebook</a>
@@ -215,14 +219,35 @@ def crumbs(*items):
     return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{"".join(parts)}</ol></nav>'
 
 
+PC_TABS = (("palmcursor.html", "Overview", "ওভারভিউ"), ("palmcursor-download.html", "Download", "ডাউনলোড"),
+           ("palmcursor-quick-start.html", "Quick Start", "কুইক স্টার্ট"), ("palmcursor-terms.html", "Licence terms", "লাইসেন্স শর্ত"))
+
+
+def pc_top(body, name):
+    """The same top for all four PalmCursor pages: the breadcrumbs, then one bar with the product on the left and its pages on the right.
+    The breadcrumbs and the product badge are taken out of the page's own heading, so nothing is said twice."""
+    here = name.split("/")[-1]
+    m = re.search(r'<nav class="crumbs".*?</nav>', body, re.S)
+    trail = m.group(0) if m else ""
+    body = body.replace(trail, "", 1) if trail else body
+    body = re.sub(r'\s*<p class="product-badge">.*?</p>', "", body, count=1, flags=re.S)
+    items = "".join(f'<li><a href="{h}"{" aria-current=" + chr(34) + "page" + chr(34) if h == here else ""}>{t(en, bn)}</a></li>' for h, en, bn in PC_TABS)
+    bar = (f'<div class="pc-top"><div class="wrap">{trail}<div class="pc-bar">'
+           f'<a class="pc-id" href="palmcursor.html"><img src="assets/palmcursor/mark.svg" alt="" width="40" height="40">'
+           f'<span><b>PalmCursor</b>{t("For Windows 10 and 11", "Windows 10 ও 11-এর জন্য")}</span></a>'
+           f'<nav class="pc-tabs" aria-label="PalmCursor pages"><ul>{items}</ul></nav></div></div></div>\n')
+    return bar + body
+
+
 def with_crumbs(body, trail):
     return body.replace("<h1>", crumbs(*trail) + "<h1>", 1)
 
 
-def page_head(kicker_en, kicker_bn, title, lead=""):
+def page_head(kicker_en, kicker_bn, title, lead="", trail=None):
     lead = f'<p class="lead">{lead}</p>' if lead else ""
+    trail = crumbs(*trail) if trail else ""
     return f"""<section class="page-head"><span class="glow g1"></span><div class="wrap">
-  <p class="kicker">{t(kicker_en, kicker_bn)}</p><h1>{title}</h1>{lead}
+  {trail}<p class="kicker">{t(kicker_en, kicker_bn)}</p><h1>{title}</h1>{lead}
 </div></section>"""
 
 
@@ -509,6 +534,9 @@ def home():
                ("tag", t("Clear prices", "পরিষ্কার দাম"), t("The price and the licence period are written down before you buy.", "কেনার আগেই দাম ও মেয়াদ লেখা থাকে।")),
                ("chat", t("Help by message", "মেসেজে সহায়তা"), t("Ask us in Bangla or English on Facebook.", "Facebook-এ বাংলা বা ইংরেজিতে জিজ্ঞেস করুন।")),
                ("shield", t("Your data stays yours", "আপনার ডাটা আপনারই"), t("We keep only what we need to serve you.", "আমরা শুধু প্রয়োজনীয় তথ্যই রাখি।")))
+    how_steps = ((t("Choose a product", "প্রোডাক্ট বেছে নিন"), t("Look through our software and open the page of the one you need.", "আমাদের সফটওয়্যার দেখুন, আর যেটি দরকার তার পেজ খুলুন।")),
+                 (t("Try it free", "আগে ফ্রি চালান"), t("Where a free trial is offered, download it and use it before you pay.", "ফ্রি ট্রায়াল থাকলে ডাউনলোড করে কেনার আগেই চালিয়ে দেখুন।")),
+                 (t("Get help when you need it", "দরকারে সহায়তা নিন"), t("Message us in Bangla or English on Facebook, at any step.", "যেকোনো ধাপে Facebook-এ বাংলা বা ইংরেজিতে মেসেজ করুন।")))
     body = f"""
 {hero()}
 
@@ -520,6 +548,15 @@ def home():
   {SLIDER}
   <div class="wrap">
     <p class="more"><a href="products.html">{t("See all products", "সব প্রোডাক্ট দেখুন")}{icon("arrow", "i arrow")}</a></p>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="head how-head"><p class="kicker">{t("How it works", "কীভাবে কাজ করে")}</p><h2 id="how-title">{t("Simple from the start", "শুরু থেকেই সহজ")}</h2>
+      <p class="lead">{t("Three steps, and you are never on your own.", "তিনটি ধাপ, আর আপনি কখনোই একা নন।")}</p></div>
+    {steps(how_steps)}
+    <p class="more how-more"><a href="how-to-buy.html">{t("How to buy", "কীভাবে কিনবেন")}{icon("arrow", "i arrow")}</a></p>
   </div>
 </section>
 
@@ -540,7 +577,7 @@ def home():
 
 def products_page():
     body = f"""
-{page_head("Products", "প্রোডাক্ট", t("Our products", "আমাদের প্রোডাক্ট"), t("Practical software for everyday use. Each product has its own page with pictures, prices and a free trial where offered.", "রোজকার কাজের সফটওয়্যার। প্রতিটি প্রোডাক্টের নিজস্ব পেজে ছবি, দাম ও (যেখানে আছে) ফ্রি ট্রায়াল পাবেন।"))}
+{page_head("Products", "প্রোডাক্ট", t("Our products", "আমাদের প্রোডাক্ট"), t("Practical software for everyday use. Each product has its own page with pictures, prices and a free trial where offered.", "রোজকার কাজের সফটওয়্যার। প্রতিটি প্রোডাক্টের নিজস্ব পেজে ছবি, দাম ও (যেখানে আছে) ফ্রি ট্রায়াল পাবেন।"), ((t("Home", "হোম"), "index.html"), (t("Products", "প্রোডাক্ট"), "products.html")))}
 <section class="portfolio" aria-labelledby="all-products">
   <div class="wrap">
     <h2 class="sr-only" id="all-products">{t("All products", "সব প্রোডাক্ট")}</h2>
@@ -562,7 +599,7 @@ def how_to_buy():
              ("key", t("Your key, on your order page", "অর্ডার পেজেই আপনার কী"), t("After we check your payment, the key appears there. Save your licence number.", "পেমেন্ট যাচাই হলে কী সেখানেই দেখা যাবে। লাইসেন্স নম্বর লিখে রাখুন।")),
              ("chat", t("Help in Bangla or English", "বাংলা বা ইংরেজিতে সহায়তা"), t("Message us on Facebook or WhatsApp whenever you are stuck.", "আটকে গেলে Facebook বা WhatsApp-এ মেসেজ করুন।")))
     body = f"""
-{page_head("How to buy", "কীভাবে কিনবেন", t("Four easy steps", "চারটি সহজ ধাপ"), t("It is simple, and you can try before you pay.", "খুব সহজ, আর কেনার আগে ট্রায়াল করতে পারবেন।"))}
+{page_head("How to buy", "কীভাবে কিনবেন", t("Four easy steps", "চারটি সহজ ধাপ"), t("It is simple, and you can try before you pay.", "খুব সহজ, আর কেনার আগে ট্রায়াল করতে পারবেন।"), ((t("Home", "হোম"), "index.html"), (t("How to buy", "কীভাবে কিনবেন"), "how-to-buy.html")))}
 <section class="buying">
   <div class="wrap">
     <h2 class="sr-only">{t("The four steps", "চারটি ধাপ")}</h2>
@@ -586,7 +623,7 @@ def how_to_buy():
 
 def contact():
     body = f"""
-{page_head("Contact", "যোগাযোগ", t("Contact us", "আমাদের সাথে যোগাযোগ"), t("Message us in Bangla or English. We are happy to help.", "বাংলা বা ইংরেজিতে মেসেজ করুন। আমরা সাহায্য করব।"))}
+{page_head("Contact", "যোগাযোগ", t("Contact us", "আমাদের সাথে যোগাযোগ"), t("Message us in Bangla or English. We are happy to help.", "বাংলা বা ইংরেজিতে মেসেজ করুন। আমরা সাহায্য করব।"), ((t("Home", "হোম"), "index.html"), (t("Contact", "যোগাযোগ"), "contact.html")))}
 <section class="contact">
   <div class="wrap">
     <h2 class="sr-only">{t("Ways to reach us", "যোগাযোগের উপায়")}</h2>
@@ -765,9 +802,37 @@ def palmcursor():
 
 # ---------------------------------------------------------------- terms, privacy, not found
 
+def sentence_case(text):
+    """The licence terms come in capitals; headings read better as sentences."""
+    text = text.lower()
+    text = text[:1].upper() + text[1:]
+    for word in ("PC", "PalmCursor", "Bangladesh"):
+        text = re.sub(rf"\b{word.lower()}\b", word, text, flags=re.I)
+    return text
+
+
 def doc_page(title, intro, inner):
-    return f"""<section class="doc-hero"><span class="glow g1"></span><div class="wrap doc"><h1>{title}</h1><p class="lead">{intro}</p></div></section>
-<section class="doc-body"><div class="wrap doc">{inner}</div></section>"""
+    """A page that is read, not looked at: terms, privacy, licence terms. Title and lead, then a contents list on the left and the text on the right."""
+    heads = []
+
+    def heading(m):
+        raw = m.group(1)
+        num = re.match(r"(\d+)\.\s+(.*)", raw, re.S)
+        label = num.group(2) if num else raw
+        if label.isupper():
+            label = sentence_case(label)
+        slug = re.sub(r"[^a-z0-9]+", "-", re.sub(r"<.*?>|&[#a-z0-9]+;", "", label).lower()).strip("-")
+        sid = f"s{num.group(1)}-{slug}" if num else slug
+        heads.append((sid, label))
+        mark = f'<span class="num">{num.group(1)}</span>' if num else ""
+        return f'<h2 id="{sid}">{mark}<span>{label}</span></h2>'
+
+    inner = re.sub(r"<h2>(.*?)</h2>", heading, inner, flags=re.S)
+    inner = re.sub(r'<p class="item">(\d+(?:\.\d+)+) (.*?)</p>', r'<p class="item"><span class="n">\1</span><span>\2</span></p>', inner, flags=re.S)
+    return f"""<section class="read-hero"><span class="glow g1"></span><div class="wrap"><h1>{title}</h1></div></section>
+<section class="read-body"><div class="wrap">
+  <article class="read"><p class="intro">{intro}</p>{inner}</article>
+</div></section>"""
 
 
 def palmcursor_download():
@@ -953,9 +1018,8 @@ def quick_start():
     gesture_rows = "".join(f"<tr><th scope='row'>{bi(*a)}</th><td>{bi(*b)}</td></tr>" for a, b in gestures)
     faq_html = "".join(f'<details class="reveal"><summary>{bi(*q)}</summary><p>{bi(*a)}</p></details>' for q, a in faq)
     body = f"""
-<section class="page-head"><span class="glow g1"></span><div class="wrap">
+<section class="read-hero"><span class="glow g1"></span><div class="wrap">
   {crumbs((t("Home", "হোম"), "index.html"), (t("Products", "প্রোডাক্ট"), "products.html"), ("PalmCursor", "palmcursor.html"), ("Quick Start", None))}
-  <p class="kicker">{bi("Quick Start", "দ্রুত শুরু")}</p>
   <h1>{bi("PalmCursor Quick Start", "PalmCursor দ্রুত শুরু")}</h1>
   <p class="lead">{bi("Install PalmCursor, connect your phone and start, in about five minutes.", "PalmCursor ইনস্টল করুন, ফোন যুক্ত করুন আর প্রায় পাঁচ মিনিটেই শুরু করুন।")}</p>
 </div></section>
@@ -1051,9 +1115,9 @@ def quick_start():
             "অনুমোদিত ফোন PC-তে আপনার মতোই সব করতে পারে, লক স্ক্রিনেও। তাই শুধু নিজের ফোন অনুমোদন করুন, ফোন লক রাখুন, আর ফোন হারালে PC-র <b>Phones</b> পেজ থেকে সেটি মুছে দিন।"), "warn")}
 </div></section>
 
-<section class="qs-sec" id="help"><div class="wrap qs narrow">
+<section class="qs-sec" id="help"><div class="wrap qs">
   {qs_heading(5, ("If something does not work", "সমস্যা হলে"))}
-  <div class="faq">{faq_html}</div>
+  <div class="faq two">{faq_html}</div>
   {callout(("Still stuck?", "এখনো আটকে আছেন?"),
            ("Message us on Facebook. If something goes wrong, copy the text on PalmCursor's <b>Activity</b> page and send it to us: we will understand faster.",
             "আমাদের Facebook পেজে মেসেজ করুন। PC-র PalmCursor-এর <b>Activity</b> পেজের লেখা কপি করে পাঠালে আমরা দ্রুত বুঝতে পারব।"))}
@@ -1096,6 +1160,7 @@ def terms():
 <p>These terms are governed by the laws of the People&rsquo;s Republic of Bangladesh. Please contact us first, so that a problem can be settled in a friendly way.</p>
 <h2>14. Contact</h2>
 <p><a href="{MESSAGE}" rel="noopener">Send us a message</a> on Facebook, or find us on our <a href="{PAGE}" rel="noopener">Facebook page</a>.</p>""")
+    body = with_crumbs(body, ((t("Home", "হোম"), "index.html"), (t("Terms of Use and Sale", "ব্যবহার ও বিক্রয়ের শর্ত"), "terms.html")))
     return page("terms.html", "Terms of Use and Sale · Phoenix Softworks", "How Phoenix Softworks sells its software: orders, payment, licence keys, trials, refunds and support.", body)
 
 
@@ -1139,6 +1204,7 @@ def privacy():
 <p>When you message us on Facebook (Messenger) or WhatsApp, Meta handles the message under its own privacy policy.</p>
 <h2>Contact</h2>
 <p><a href="{MESSAGE}" rel="noopener">Send us a message</a> on our <a href="{PAGE}" rel="noopener">Facebook page</a>.</p>""")
+    body = with_crumbs(body, ((t("Home", "হোম"), "index.html"), (t("Privacy", "গোপনীয়তা"), "privacy.html")))
     return page("privacy.html", "Privacy · Phoenix Softworks", "What this website, our order page and our software do with your information.", body)
 
 

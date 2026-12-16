@@ -421,16 +421,6 @@ html.js .faq details.is-open summary::after, html:not(.js) .faq details[open] su
 .faq details p { color: var(--muted); padding: 0 22px 22px; overflow: hidden; }
 
 /* ------------------------------------------------------------ text pages and 404 */
-.doc-hero { padding: 120px 0 16px; overflow: hidden; }
-.doc-hero .glow.g1 { width: min(700px, 120vw); height: 340px; left: -150px; top: -140px; background: radial-gradient(circle, rgba(123,53,245,.4), transparent 62%); }
-.doc-body { padding-top: 8px; }
-.doc { max-width: 760px; }
-.doc h1 { font-size: clamp(32px, 4.4vw, 50px); }
-.doc h2 { font-size: 22px; margin: 32px 0 10px; padding-top: 20px; border-top: 1px solid var(--line); }
-.doc p { color: #c9c3e6; margin-bottom: 12px; }
-.doc .lead { color: var(--muted); }
-.doc a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; }
-.doc .terms p.item { padding-left: 2.8em; text-indent: -2.8em; }
 .lost { min-height: 100svh; display: grid; place-items: center; text-align: center; overflow: hidden; padding-top: 100px; }
 .lost .glow.g1 { width: 700px; height: 600px; left: 50%; top: 10%; margin-left: -350px; background: radial-gradient(circle, rgba(123,53,245,.45), transparent 62%); }
 .lost img { width: 150px; margin: 0 auto 10px; }
@@ -558,7 +548,6 @@ nav.main a:not(.btn)::before, footer nav a::before { content: ""; position: abso
 .crumbs a { color: var(--muted); text-decoration: none; }
 .crumbs a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .crumbs [aria-current] { color: #e8e2ff; }
-.doc .crumbs a { text-decoration: none; }
 
 /* contact */
 .contact { padding-top: clamp(16px, 3vw, 32px); }
@@ -629,7 +618,7 @@ html:not(.js) .seg { display: none; }
 .seg button[aria-pressed="true"] { background: var(--glow); color: #fff; }
 .seg button[lang="bn"] { font-family: var(--bangla); }
 
-.qs-sec { padding: clamp(36px, 5vw, 64px) 0; scroll-margin-top: 140px; }
+.qs-sec { padding: clamp(24px, 3.5vw, 44px) 0; scroll-margin-top: 140px; }
 .qs-first { padding-bottom: 0; }
 .qs { max-width: 960px; }
 .qs.narrow { max-width: 860px; }
@@ -787,7 +776,7 @@ html { -webkit-tap-highlight-color: rgba(168, 85, 247, .25); }
 }
 
 /* one steady rhythm between sections: a little less space between them on a large screen */
-section { padding: clamp(48px, 6vw, 80px) 0; }
+section { padding: clamp(32px, 4vw, 56px) 0; }
 
 /* ============================================================ company site with a product portfolio (16 Dec 2026) */
 /* the product cards: drawn by assets/js/portfolio.js from assets/js/products.js */
@@ -1143,15 +1132,10 @@ h1, h2, h3, h4 { text-wrap: balance; }
 p, li, dd, figcaption, summary { text-wrap: pretty; overflow-wrap: break-word; }
 h2, .featured-copy h2 { font-size: var(--fs-h2); }
 .hero-product h1, .dl-hero h1, .page-head h1 { font-size: var(--fs-h1); }
-.doc h1 { font-size: clamp(32px, 4.2vw, 48px); }
 h1, h2 { letter-spacing: -.018em; }
 h3 { letter-spacing: -.008em; }
 .lead { line-height: 1.6; }
 /* reading text: a comfortable line (about 65 to 70 characters) and a little more air on the legal pages */
-.doc { max-width: 650px; }  /* about 72 characters a line */
-.doc p, .doc li { max-width: none; line-height: 1.7; }
-.doc h2 { line-height: 1.25; }
-.doc .lead { max-width: 60ch; }
 /* small text is never lighter than 13px and keeps its air */
 small, .small { line-height: 1.5; }
 @media (max-width: 600px) { .lead { font-size: 17px; } }
@@ -1159,3 +1143,130 @@ small, .small { line-height: 1.5; }
 /* the section headings all look the same (the Set up heading lost its extra bar); small notes keep a tight line */
 .reel-note { line-height: 1.55; }
 .reel-pick small { line-height: 1.45; }
+
+/* ============================================================ sealed products: blurred shapes under a frosted "Coming soon" pane */
+.sealed { position: relative; overflow: hidden; border-style: solid; }
+.ghost { display: flex; flex-wrap: wrap; gap: 10px; filter: blur(7px); }
+.ghost span { display: block; height: 14px; border-radius: 8px; background: rgba(216, 208, 245, .32); max-width: 100%; }
+.ghost.g-pill span { height: 14px; background: rgba(74, 222, 128, .35); }
+.ghost.g-name span { height: 24px; background: rgba(255, 255, 255, .5); }
+.ghost.g-big span { height: 44px; border-radius: 12px; background: rgba(255, 255, 255, .5); }
+.ghost.g-tags span { height: 26px; border-radius: 999px; }
+.ghost.g-btn span { height: 52px; border-radius: 999px; background: linear-gradient(135deg, rgba(139, 61, 255, .8), rgba(212, 59, 234, .8)); }
+.ghost-art { position: relative; overflow: hidden; background: #0b0d27; }
+.ghost-art i { position: absolute; border-radius: 22px; filter: blur(14px); }
+.ghost-art i:nth-child(1) { left: 8%; top: 14%; width: 56%; height: 62%; background: linear-gradient(135deg, rgba(139, 61, 255, .85), rgba(212, 59, 234, .6)); }
+.ghost-art i:nth-child(2) { right: 8%; bottom: 10%; width: 36%; height: 56%; background: rgba(255, 164, 110, .55); }
+.ghost-art i:nth-child(3) { left: 30%; bottom: 8%; width: 30%; height: 26%; background: rgba(255, 255, 255, .28); }
+.pcard.sealed .pcard-thumb { aspect-ratio: 16 / 10; }
+.pcard.sealed .pcard-body { gap: 14px; min-height: 238px; }
+.pslide.sealed .pslide-copy { gap: 16px; }
+.pslide.sealed .pslide-art { aspect-ratio: 16 / 10; }
+.pslide.sealed .pslide-copy, .pslide.sealed .pslide-art { overflow: hidden; }
+.sealed > .seal { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center;
+  background: rgba(10, 12, 36, .78); border-radius: inherit; }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .sealed > .seal { background: rgba(10, 12, 36, .42); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); }
+}
+.seal-ico { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--violet), var(--magenta)); box-shadow: 0 12px 34px -8px rgba(212, 59, 234, .75); }
+.seal-ico svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.seal-title { font: 700 clamp(24px, 3vw, 36px)/1.15 var(--display); letter-spacing: -.012em; color: #fff; }
+.seal-text { max-width: 30ch; color: #e8e2ff; font-size: 16px; line-height: 1.5; }
+.pslide.sealed::before { z-index: 0; }
+.pslide.sealed > .seal { position: absolute; }
+.pcard.sealed:hover { transform: none; box-shadow: none; }
+@media (max-width: 880px) { .pslide.sealed .pslide-art { order: -1; } .pslide.sealed { min-height: 0; } }
+
+/* home: "How it works" sits between the products and "Who we are". It is set in two columns (words left, steps right)
+   so that it does not repeat the centred look of the sections around it. */
+.landing .how { background: none; padding-bottom: clamp(16px, 3vw, 40px); }
+.how .more { margin-top: clamp(28px, 4vw, 44px); }
+@media (min-width: 881px) {
+  .how .wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-areas: "head steps" "more steps";
+    grid-template-rows: 1fr auto; column-gap: clamp(40px, 7vw, 110px); }
+  .how-head { grid-area: head; align-self: end; margin: 0; max-width: 460px; text-align: left; }
+  .how-head .lead { margin-inline: 0; }
+  .how .steps { grid-area: steps; grid-template-columns: 1fr; gap: 0; max-width: none; margin: 0; align-self: center; }
+  .how .steps::before { left: 27px; right: auto; top: 28px; bottom: 86px; width: 2px; height: auto; transform-origin: top center;
+    background: linear-gradient(180deg, var(--violet), var(--magenta), var(--ember)); }
+  html.js .how .steps::before { transform: scaleY(var(--draw, 0)); }
+  .how .steps li { display: grid; grid-template-columns: 56px 1fr; column-gap: 24px; padding-bottom: 34px; }
+  .how .steps li:last-child { padding-bottom: 0; }
+  .how .step-n { grid-row: span 2; margin: 0; }
+  .how .steps h3 { margin-top: 14px; }
+  .how .more { grid-area: more; align-self: start; margin: 26px 0 0; text-align: left; }
+}
+
+
+/* ============================================================ rhythm: one steady gap between parts, and every second part sits on a soft band,
+   so the page reads as a series of rooms, not as headings floating in the dark */
+main > section:nth-of-type(even):not(.hero):not(.page-head):not(.read-hero):not(.cta-band):not(.read-body):not(.dl-get):not(.dl-body):not(.qs-sec) {
+  background: linear-gradient(180deg, transparent 0, rgba(139, 61, 255, .07) 22%, rgba(139, 61, 255, .07) 78%, transparent 100%); }
+main > section.cta-band { background: none; padding-top: clamp(16px, 3vw, 32px); padding-bottom: clamp(48px, 6vw, 80px); }
+.more { margin-top: clamp(20px, 3vw, 32px); }
+
+/* ============================================================ the four PalmCursor pages share one top; the reading pages share one shape */
+:root { --shell: none; }
+.wrap.shell { max-width: var(--shell); }
+.pc-top { padding: 92px 0 0; }
+.pc-top.pc-narrow .wrap { max-width: var(--shell); }
+.pc-top .crumbs { margin: 0 0 14px; }
+.pc-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; padding: 12px 0; border-block: 1px solid var(--line); }
+.pc-id { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.pc-id img { width: 40px; height: 40px; border-radius: 11px; }
+.pc-id span { display: grid; line-height: 1.25; font-size: 13px; color: var(--muted); }
+.pc-id b { font: 700 17px/1.2 var(--display); color: #fff; }
+.pc-tabs ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.pc-tabs a { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: rgba(14, 16, 48, .6);
+  color: var(--muted); font: 600 14px/1 var(--display); text-decoration: none; transition: color .25s, border-color .25s, background .25s; }
+.pc-tabs a:hover { color: #fff; border-color: rgba(200, 107, 250, .6); }
+.pc-tabs a[aria-current] { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--violet), var(--magenta)); }
+.pc-top + .hero-product { padding-top: clamp(32px, 5vw, 56px); }
+.pc-top + .read-hero { padding-top: clamp(32px, 5vw, 48px); }
+@media (max-width: 640px) {
+  .pc-top { padding-top: 84px; }
+  .pc-tabs { width: 100%; }
+  .pc-tabs ul { display: grid; grid-template-columns: 1fr 1fr; }
+}
+
+.read-hero { position: relative; padding: clamp(104px, 12vw, 132px) 0 8px; }
+.read-hero .glow.g1 { width: min(700px, 120vw); height: 340px; left: -150px; top: -140px; background: radial-gradient(circle, rgba(123, 53, 245, .4), transparent 62%); }
+.read-hero .crumbs { margin-bottom: 18px; }
+.read-hero h1 { font-size: var(--fs-h1); line-height: 1.1; }
+.read-hero .lead { max-width: 62ch; margin-top: 14px; color: var(--muted); }
+.read-body { padding: clamp(28px, 4vw, 44px) 0 clamp(56px, 7vw, 96px); }
+.read { min-width: 0; }
+.read h2 { display: flex; align-items: baseline; gap: 0; font-size: 22px; line-height: 1.3; margin: 44px 0 14px; scroll-margin-top: 96px; }
+.read h2:first-child { margin-top: 0; }
+.read h2 .num { flex: 0 0 3.6rem; color: var(--orchid); font-size: .82em; font-variant-numeric: tabular-nums; }
+.read p { color: #cdc7e8; font-size: 17px; line-height: 1.75; margin: 0 0 14px; max-width: none; }
+.read p.item { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); }
+.read p.item .n { color: var(--orchid); font-weight: 600; font-variant-numeric: tabular-nums; }
+.read a { text-decoration: underline; text-underline-offset: 3px; }
+.read .lead { color: var(--muted); }
+@media (max-width: 480px) { .read p { font-size: 16.5px; } .read h2 { font-size: 20px; } .read p.item { grid-template-columns: 3.2rem minmax(0, 1fr); } .read h2 .num { flex-basis: 3.2rem; } }
+.qs-bar .wrap { max-width: var(--shell); }
+.qs-sec .wrap.qs, .qs-sec .wrap.qs.narrow { max-width: var(--shell); }
+.read-hero + .qs-bar { margin-top: clamp(20px, 3vw, 32px); }
+@media (max-width: 640px) {
+  .pc-tabs a { display: flex; width: 100%; min-height: 40px; }
+  .pc-tabs ul { gap: 8px; }
+  .crumbs ol { font-size: 13px; gap: 2px 7px; }
+  .crumbs li + li::before { margin-right: 7px; }
+}
+@media (max-width: 480px) { .read p.item { grid-template-columns: 2.7rem minmax(0, 1fr); } .read h2 .num { flex-basis: 2.7rem; } }
+
+/* the same width on every page: the header, the PalmCursor bar, the headings and the text all sit between the same two edges.
+   Terms, Privacy and licence terms are plain documents: one panel, text justified. */
+.read { max-width: none; padding: clamp(24px, 5vw, 64px) clamp(20px, 6vw, 96px); border: 1px solid var(--line); border-radius: 24px; background: rgba(14, 16, 48, .5); }
+.read > * { max-width: 980px; margin-inline: auto; }
+.read p { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; }
+.read-hero .lead { max-width: none; }
+.read h2 .num { flex-basis: 3.6rem; }
+.faq.two { max-width: none; }
+.qs-sec .faq.two { margin-inline: 0; }
+@media (max-width: 480px) { .read { padding: 22px 18px; border-radius: 18px; } }
+.read .intro { font-size: 19px; line-height: 1.7; color: var(--muted); margin-bottom: 28px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.read-hero { padding-bottom: 0; }
+@media (max-width: 480px) { .read .intro { font-size: 17px; } }
+.read > p, .read > h2 { max-width: 980px; margin-inline: auto; }
