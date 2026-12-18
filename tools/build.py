@@ -63,6 +63,7 @@ ICONS = {
     "power": "M12 3v8M7 6.5a8 8 0 1 0 10 0",
     "phone": "M7 2.5h10v19H7zM11 18.5h2",
     "spark": "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",
+    "pad": "M7 7h10a5 5 0 0 1 5 5v1a4 4 0 0 1-7 2.6H9A4 4 0 0 1 2 13v-1a5 5 0 0 1 5-5zM7 10v4M5 12h4M16 11h.1M18 13h.1",
     "mouse": "M12 3a5 5 0 0 1 5 5v8a5 5 0 0 1-10 0V8a5 5 0 0 1 5-5zM12 7v4",
     "facebook": "M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z",
     "arrow": "M5 12h14M13 6l6 6-6 6",
@@ -305,6 +306,10 @@ def steps(items):
 
 # ---------------------------------------------------------------- the questions people ask about PalmCursor (product page and home page)
 PC_FAQ = (
+    ("Can I play games with it?", "এটা দিয়ে কি গেম খেলা যায়?",
+     "Yes. Since version 1.2.0 the phone is also a game pad. It works with games that play on a keyboard and mouse. A game that only takes a real controller will not work, and some online games refuse input from software.", "হ্যাঁ। ১.২.০ থেকে ফোনটা গেমপ্যাডও। কীবোর্ড-মাউসে খেলা যায় এমন গেমে চলে। শুধু আসল কন্ট্রোলার নেয় এমন গেমে চলবে না, আর কিছু অনলাইন গেম সফটওয়্যারের ইনপুট নেয় না।"),
+    ("I already have PalmCursor. How do I get the game pad?", "আগে থেকেই আছে, গেমপ্যাড পাব কীভাবে?",
+     "Download the new setup file, run it and choose <b>Update installed copy</b>. Your licence, PIN and approved phones stay. It costs nothing extra.", "নতুন ফাইলটি নামিয়ে চালান আর <b>Update installed copy</b> চাপুন। লাইসেন্স, PIN ও ফোন থেকে যাবে। বাড়তি টাকা লাগে না।"),
     ("Does it work over the internet?", "ইন্টারনেটের মাধ্যমে চলে?",
      "No. The PC and the phone must be on the same Wi-Fi. That is also why your data stays at home.", "না। PC আর ফোন একই Wi-Fi-তে থাকতে হবে। তাই আপনার ডাটা আপনার কাছেই থাকে।"),
     ("Which phones are supported?", "কোন ফোনে চলে?",
@@ -374,6 +379,7 @@ def products():
             title=t("Your phone is your PC's mouse and keyboard", "আপনার ফোনই PC-র মাউস ও কীবোর্ড"),
             points=(t("Touchpad, typing in Bangla and English, media keys", "টাচপ্যাড, বাংলা-ইংরেজি টাইপিং, মিডিয়া বাটন"),
                     t("See the PC screen on your phone and pinch to zoom", "ফোনে PC-র স্ক্রিন দেখুন, দুই আঙুলে জুম করুন"),
+                    t("New: use the phone as a game pad", "নতুন: ফোনটাই গেমপ্যাড"),
                     t("Nothing to install on the phone, no internet needed", "ফোনে কিছু ইনস্টল লাগে না, ইন্টারনেটও না")),
             price=f'<span class="launch-only">{t("Launch offer: <b>৳399</b> for the first year. Free 1-day trial.", "লঞ্চ অফার: প্রথম বছর <b>৳৩৯৯</b>। ১ দিন ফ্রি ট্রায়াল।")}</span>'
                   f'<span class="after-only">{t("<b>৳799</b> a year or <b>৳99</b> a month. Free 1-day trial.", "বছরে <b>৳৭৯৯</b> অথবা মাসে <b>৳৯৯</b>। ১ দিন ফ্রি ট্রায়াল।")}</span>',
@@ -682,6 +688,13 @@ def reels():
     </div>'''
 
 
+GAME_FEATURES = (
+    ("pad", "Four layouts", "চারটি লেআউট", "Arrows, WASD with mouse look, Racing and Retro for old console games.", "অ্যারো, WASD (মাউস লুকসহ), রেসিং আর পুরনো গেমের রেট্রো।"),
+    ("keys", "Your names and keys", "আপনার মতো নাম ও কী", "Rename any button and choose the key it presses, to match your game.", "যেকোনো বাটনের নাম বদলান, আর কোন কী চাপবে ঠিক করুন।"),
+    ("phone", "Several fingers at once", "একসাথে কয়েক আঙুল", "Keys stay down while you hold them. Nothing gets stuck if the Wi-Fi drops.", "চেপে ধরলে কী চেপেই থাকে। Wi-Fi কেটে গেলেও কিছু আটকে থাকে না।"),
+)
+
+
 def palmcursor():
     lead_features = (("pointer", "Touchpad and clicks", "টাচপ্যাড ও ক্লিক", "Move, tap, right click and scroll with your fingers.", "আঙুল দিয়ে কার্সর, ক্লিক, রাইট ক্লিক ও স্ক্রল।"),
                      ("keys", "Bangla and English typing", "বাংলা-ইংরেজি টাইপিং", "Type on the PC with your phone's own keyboard.", "ফোনের নিজের কীবোর্ড দিয়ে PC-তে টাইপ করুন।"),
@@ -710,6 +723,7 @@ def palmcursor():
       {crumbs((t("Home", "হোম"), "index.html"), (t("Products", "প্রোডাক্ট"), "products.html"), ("PalmCursor", None))}
       <p class="product-badge"><img src="assets/palmcursor/mark.svg" alt="" width="40" height="40"><span><b>PalmCursor</b>{t("For Windows 10 and 11", "Windows 10 ও 11-এর জন্য")}</span></p>
       <h1>{t("Your phone is now your PC's mouse and keyboard", "আপনার ফোনই এখন PC-র মাউস ও কীবোর্ড")}</h1>
+      <p class="new-line"><a href="#gamepad"><b>{t("New", "নতুন")}</b> {t("Your phone is now a game pad too", "আপনার ফোন এখন গেমপ্যাডও")}</a></p>
       <p class="lead">{t("Watching a film and tired of getting up? Control your PC from the sofa with the Android phone in your hand. No app to install on the phone.",
                         "মুভি দেখতে দেখতে বারবার উঠতে হচ্ছে? হাতের Android ফোন দিয়েই সোফা থেকে PC চালান। ফোনে কোনো অ্যাপ ইনস্টল লাগে না।")}</p>
       <div class="actions">
@@ -722,6 +736,19 @@ def palmcursor():
       {window_shot("pc-home", "PalmCursor running on a Windows PC", lazy=False)}
       {phone_shot("phone-screen", "The PC screen shown on a phone", lazy=False)}
     </div>
+  </div>
+</section>
+
+<section class="gamepad" id="gamepad">
+  <div class="wrap">
+    {head("New", "নতুন", t("Your phone is a game pad", "আপনার ফোনই গেমপ্যাড"),
+          t("Play games on your PC with the phone in your hand, held like a controller. No controller to buy.", "ফোনটা কন্ট্রোলারের মতো ধরে PC-তে গেম খেলুন। আলাদা কন্ট্রোলার কিনতে হয় না।"))}
+    <div class="pad-shots">
+      <figure class="reveal reveal-scale"><div class="pad-phone"><img src="assets/palmcursor/phone-game.png" alt="The game pad on a phone: a joystick, round buttons and a look area" width="1560" height="780" loading="lazy"></div><figcaption>{t("3D games: walk with the stick, drag to look around", "থ্রি-ডি গেম: জয়স্টিকে হাঁটুন, টেনে চারদিকে দেখুন")}</figcaption></figure>
+      <figure class="reveal reveal-scale"><div class="pad-phone"><img src="assets/palmcursor/phone-game-racing.png" alt="The racing controls: steering buttons, gas and brake pedals" width="1560" height="780" loading="lazy"></div><figcaption>{t("Racing: steering, gas, brake and nitro", "রেসিং: স্টিয়ারিং, গ্যাস, ব্রেক ও নাইট্রো")}</figcaption></figure>
+    </div>
+    <div class="feature-lead">{"".join(f'<article class="reveal reveal-scale spot">{icon(i, "i big")}<h3>{t(en, bn)}</h3><p>{t(a, ab)}</p></article>' for i, en, bn, a, ab in GAME_FEATURES)}</div>
+    <p class="needs reveal">{t("It works with games that can be played with a keyboard and mouse. It is good for casual, racing, old console and single-player games, not for competitive shooting. Some online games with anti-cheat do not accept input from software.", "কীবোর্ড-মাউসে খেলা যায় এমন গেমে চলে। ক্যাজুয়াল, রেসিং, পুরনো কনসোল ও একা খেলার গেমের জন্য ভালো; প্রতিযোগিতার শুটিং গেমের জন্য নয়। কিছু অ্যান্টি-চিট অনলাইন গেম সফটওয়্যারের ইনপুট নেয় না।")}</p>
   </div>
 </section>
 
@@ -1013,6 +1040,7 @@ def quick_start():
         (("Drag two fingers", "দুই আঙুলে টানুন"), ("Scroll up, down and sideways", "স্ক্রল (উপর-নিচ, পাশে)")),
         (("The &#9000; button", "&#9000; বাটন"), ("Type with your phone's keyboard, Bangla too. The text goes to the PC.", "ফোনের কীবোর্ডে লিখুন, বাংলাতেও। লেখা PC-তে যায়।")),
         (("The &#8984; button", "&#8984; বাটন"), ("Shortcuts, volume and media, F-keys, clipboard, lock, sleep, restart and shut down.", "শর্টকাট, ভলিউম ও মিডিয়া, F-কী, ক্লিপবোর্ড, লক, স্লিপ, রিস্টার্ট ও শাট ডাউন।")),
+        (("The &#127918; button", "&#127918; বাটন"), ("The game pad. Turn the phone on its side, top to the left, and pick Arrows, WASD, Racing or Retro. <b>Edit</b> changes a button's name and key.", "গেমপ্যাড। ফোন কাত করে ধরুন (উপরের দিক বাঁয়ে), তারপর Arrows, WASD, Racing বা Retro বেছে নিন। <b>Edit</b> দিয়ে বাটনের নাম ও কী বদলান।")),
         (("The monitor button", "মনিটর বাটন"), ("See the PC's screen on the phone. Spread two fingers to zoom (needs a licence).", "PC-র স্ক্রিন ফোনে দেখুন। দুই আঙুল ফাঁক করে জুম করুন (লাইসেন্স লাগে)।")),
     )
     gesture_rows = "".join(f"<tr><th scope='row'>{bi(*a)}</th><td>{bi(*b)}</td></tr>" for a, b in gestures)
