@@ -72,6 +72,10 @@ ICONS = {
     "wallet": "M4 7h16v12H4zM4 7l2-3h12l2 3M15 13h2",
     "key": "M21 2l-2 2m-7.600 7.600a5.500 5.500 0 1 1-7.780 7.780 5.500 5.500 0 0 1 7.780-7.780zm0 0L15.500 7.500m0 0l3 3L22 7l-3-3m-3.500 3.500L19 4",
     "book": "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11",
+    "check": "M5 12.5l4.5 4.5L19 7",
+    "panes": "M3.500 3.500h7.500v7.500H3.500zM13 3.500h7.500v7.500H13zM3.500 13H11v7.500H3.500zM13 13h7.500v7.500H13z",
+    "globe": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.600 2.500 3.800 5.500 3.800 9s-1.200 6.500-3.800 9c-2.600-2.500-3.800-5.500-3.800-9S9.400 5.500 12 3z",
+    "gear": "M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM12 2.500l1.500 2.600 2.900-.7.8 2.900 2.900.8-.7 2.900L21.500 12l-2.600 1.500.7 2.900-2.900.8-.8 2.900-2.900-.7L12 21.500l-1.500-2.600-2.900.7-.8-2.900-2.900-.8.7-2.900L2.500 12l2.600-1.500-.7-2.900 2.900-.8.8-2.900 2.900.7z",
     "download": "M12 4v11M7.5 10.5L12 15l4.500-4.500M5 19h14",
 }
 
@@ -89,10 +93,12 @@ def page(name, title, description, body, current="", root="", head_extra="", noi
         def link(href, en, bn, key):
             return f'<a href="{href}" data-spy="{key}">{t(en, bn)}</a>'
         nav = "".join((link("#top", "Home", "হোম", "top"), link("#products", "Products", "প্রোডাক্ট", "products"),
+                       link("#services", "Services", "সার্ভিস", "services"),
                        link("#company", "Company", "কোম্পানি", "company"),
                        f'<a href="how-to-buy.html">{t("How to buy", "কীভাবে কিনবেন")}</a>'))
     else:
         nav = "".join((link("index.html", "Home", "হোম", "home"), link("products/index.html", "Products", "প্রোডাক্ট", "products"),
+                       link("services.html", "Services", "সার্ভিস", "services"),
                        link("index.html#company", "Company", "কোম্পানি", "company"),
                        link("how-to-buy.html", "How to buy", "কীভাবে কিনবেন", "how")))
     contact_mark = ' aria-current="page"' if current == "contact" else ""
@@ -163,6 +169,7 @@ def page(name, title, description, body, current="", root="", head_extra="", noi
     </a>
     <nav class="foot-links" aria-label="{t("Company", "কোম্পানি")}">
       <a href="{root}products/index.html">{t("Products", "প্রোডাক্ট")}</a>
+      <a href="{root}services.html">{t("Services", "সার্ভিস")}</a>
       <a href="{root}index.html#company">{t("Company", "কোম্পানি")}</a>
       <a href="{root}how-to-buy.html">{t("How to buy", "কীভাবে কিনবেন")}</a>
       <a href="{root}contact.html">{t("Contact", "যোগাযোগ")}</a>
@@ -357,11 +364,11 @@ def hero():
     <div class="copy">
       <h1 class="wordmark-block" aria-label="Phoenix Softworks" translate="no"><span class="wordmark">PHOENI<i>X</i></span><span class="subword">SOFTWORKS</span></h1>
       <p class="tagline">Software That Works for You</p>
-      <p class="lead">{t("We are a software company in Bangladesh. We make practical software for everyday Windows PC users, with clear prices and help in Bangla or English.",
-                        "আমরা বাংলাদেশের একটি সফটওয়্যার কোম্পানি। Windows PC-র রোজকার ব্যবহারকারীদের জন্য কাজের সফটওয়্যার বানাই, পরিষ্কার দাম ও বাংলা বা ইংরেজিতে সহায়তা সহ।")}</p>
+      <p class="lead">{t("Transforming everyday challenges into practical software solutions. Developing applications that solve problems, simplify tasks, and reduce manual effort.",
+                        "রোজকার সমস্যাকে কাজের সফটওয়্যার সমাধানে রূপ দিই। যে অ্যাপ্লিকেশন সমস্যা মেটায়, কাজ সহজ করে আর হাতে-কলমের পরিশ্রম কমায়, সেটাই আমরা বানাই।")}</p>
       <div class="actions">
-        <a class="btn btn-main" href="products.html">{t("See our products", "আমাদের প্রোডাক্ট দেখুন")}</a>
-        <a class="btn btn-line" href="contact.html">{t("Contact us", "যোগাযোগ")}</a>
+        <a class="btn btn-main" href="products.html">{t("Explore Our Products", "আমাদের প্রোডাক্ট দেখুন")}</a>
+        <a class="btn btn-line" href="contact.html">{t("Get in Touch", "যোগাযোগ করুন")}</a>
       </div>
     </div>
   </div>
@@ -532,6 +539,118 @@ def company_cta():
 </div></div></div></section>"""
 
 
+# ---------------------------------------------------------------- on-demand software (services)
+# The person in the picture. Change the name and the line under it here.
+OWNER_NAME = "Mohammad Siam Ahmed Rana"
+OWNER_LINE = "Software Engineer"
+
+
+def owner_photo(caption=True, cls=""):
+    load = 'loading="lazy"' if "bare" in cls else 'fetchpriority="high"'
+    cap = f'<figcaption><b>{OWNER_NAME}</b><span>{OWNER_LINE}</span></figcaption>' if caption else ""
+    return (f'<figure class="svc-photo {cls}"><span class="svc-halo" aria-hidden="true"></span>'
+            f'<img src="assets/siam.webp" srcset="assets/siam-small.webp 520w, assets/siam.webp 880w" sizes="(max-width: 880px) 80vw, 440px" '
+            f'width="880" height="880" alt="{t("Portrait of", "ছবি:")} {OWNER_NAME}, {OWNER_LINE} {t("at", "")} Phoenix Softworks" {load}>{cap}</figure>')
+
+
+def services_cta():
+    return f"""<section class="cta-band" id="contact"><div class="wrap"><div class="cta reveal reveal-scale">
+<span class="cta-glow" aria-hidden="true"></span>
+<span class="emblem" aria-hidden="true"><i class="halo"></i><img src="assets/phoenix-small.webp" alt="" width="120" height="121" loading="lazy"></span>
+<h2>{t("Have an idea for a program?", "আপনার মাথায় কোনো সফটওয়্যারের আইডিয়া আছে?")}</h2>
+<p>{t("Message us in a few lines. We will reply in Bangla or English and talk it through with you.", "কয়েক লাইনে মেসেজ করুন। আমরা বাংলা বা ইংরেজিতে উত্তর দেব আর আপনার সাথে আলোচনা করব।")}</p>
+<div class="actions">
+  <a class="btn btn-main" href="{MESSAGE}" rel="noopener">{icon("chat")}{t("Tell us your idea", "আইডিয়া জানান")}</a>
+  {whatsapp_button()}
+</div></div></div></section>"""
+
+
+def services_teaser():
+    """On the home page: one wide card. Words on the left, the three main kinds of work in the middle, the portrait in a ring on the right."""
+    kinds = (("panes", "violet", t("Windows Programs", "Windows প্রোগ্রাম")), ("globe", "blue", t("Websites &amp; Web Apps", "ওয়েবসাইট ও ওয়েব অ্যাপ")),
+             ("gear", "pink", t("Business Tools &amp; Automation", "ব্যবসার টুল ও অটোমেশন")))
+    return f"""<section class="svc-teaser" id="services" aria-labelledby="svc-title">
+  <div class="wrap"><div class="svc-panel reveal reveal-scale">
+    <div class="svc-text">
+      <p class="kicker">{t("On-demand software", "অন-ডিমান্ড সফটওয়্যার")}</p>
+      <h2 id="svc-title">{t("Need software that does not exist yet?", "যে সফটওয়্যার এখনো নেই, সেটা দরকার?")}</h2>
+      <p class="lead">{t("Tell us what you need and we will build it for you. You can reach us in Bangla or English.", "কী দরকার আমাদের বলুন, আমরা আপনার জন্য বানিয়ে দেব। বাংলা বা ইংরেজিতে কথা বলতে পারেন।")}</p>
+      <div class="actions">
+        <a class="btn btn-main" href="services.html">{t("See our services", "সার্ভিস দেখুন")}</a>
+        <a class="btn btn-line" href="{MESSAGE}" rel="noopener">{icon("chat")}{t("Message us", "মেসেজ করুন")}</a>
+      </div>
+    </div>
+    <ul class="svc-kinds">{"".join(f'<li><span class="kind-ico {c}">{icon(i)}</span><span>{x}</span></li>' for i, c, x in kinds)}</ul>
+    {owner_photo(False, "bare")}
+  </div></div>
+</section>"""
+
+
+def services_page():
+    build = (("code", t("Programs for Windows", "Windows-এর প্রোগ্রাম"), t("Tools that run on your PC, from a small helper to a full program.", "আপনার PC-তে চলা টুল, ছোট সহায়ক থেকে পূর্ণাঙ্গ প্রোগ্রাম পর্যন্ত।")),
+             ("screen", t("Websites and web apps", "ওয়েবসাইট ও ওয়েব অ্যাপ"), t("A site for your business, or a tool that people use in their browser.", "আপনার ব্যবসার সাইট, অথবা ব্রাউজারে চলা টুল।")),
+             ("tool", t("Business tools", "ব্যবসার টুল"), t("Billing, stock, records and reports that fit the way you work.", "বিল, স্টক, রেকর্ড ও রিপোর্ট, আপনার কাজের ধরন অনুযায়ী।")),
+             ("spark", t("Automation", "অটোমেশন"), t("Let the computer do the jobs you repeat, like sorting files or making reports.", "বারবার করা কাজ কম্পিউটারকে দিয়ে করান, যেমন ফাইল সাজানো বা রিপোর্ট বানানো।")),
+             ("phone", t("Tools that use your phone", "ফোন-নির্ভর টুল"), t("Software that works together with a phone, like our own PalmCursor.", "ফোনের সাথে মিলে চলা সফটওয়্যার, যেমন আমাদের নিজেদের PalmCursor।")),
+             ("box", t("Changes to existing software", "চলতি সফটওয়্যারে পরিবর্তন"), t("Add a feature, fix a problem or tidy up something you already have.", "নতুন ফিচার যোগ করা, সমস্যা ঠিক করা বা যা আছে তা গুছিয়ে দেওয়া।")))
+    how_steps = ((t("Tell us what you need", "কী দরকার জানান"), t("Message us in your own words. A few lines is enough to start.", "নিজের ভাষায় মেসেজ করুন। শুরুর জন্য কয়েক লাইনই যথেষ্ট।")),
+                 (t("We talk it through", "আমরা আলোচনা করি"), t("We ask questions and agree with you on what the software will do.", "আমরা প্রশ্ন করি আর সফটওয়্যারটি কী করবে তা আপনার সাথে ঠিক করি।")),
+                 (t("We build it", "আমরা বানাই"), t("We make the software and show it to you, so you can tell us what to change.", "আমরা সফটওয়্যারটি বানাই আর আপনাকে দেখাই, যাতে কী বদলাতে হবে বলতে পারেন।")),
+                 (t("You start using it", "আপনি ব্যবহার শুরু করেন"), t("We hand it over and help you get started.", "আমরা বুঝিয়ে দিই আর শুরুতে সাহায্য করি।")))
+    tell = (t("What you want the software to do", "সফটওয়্যারটি কী কাজ করবে"),
+            t("Who will use it, and on what: a Windows PC, a phone or the web", "কারা ব্যবহার করবে, কীসে: Windows PC, ফোন নাকি ওয়েব"),
+            t("How you do the job today, if you do it at all", "কাজটা এখন কীভাবে করেন, যদি করেন"),
+            t("Any date by which you need it", "কোনো তারিখের মধ্যে দরকার হলে সেটি"),
+            t("Your budget, if you have one in mind", "বাজেট, যদি ভেবে থাকেন"))
+    body = f"""
+<section class="svc-hero"><span class="glow g1"></span><span class="glow g2"></span>
+  <div class="wrap svc-grid">
+    <div class="svc-copy">
+      {crumbs((t("Home", "হোম"), "index.html"), (t("Services", "সার্ভিস"), "services.html"))}
+      <p class="kicker">{t("On-demand software", "অন-ডিমান্ড সফটওয়্যার")}</p>
+      <h1>{t("Software built around what you need", "আপনার দরকার অনুযায়ী সফটওয়্যার")}</h1>
+      <p class="lead">{t("Cannot find a program that does what you need? Tell us. We design and build software to order, and we talk with you in Bangla or English.", "যে কাজের সফটওয়্যার খুঁজে পাচ্ছেন না? আমাদের জানান। আমরা অর্ডার অনুযায়ী সফটওয়্যার ডিজাইন ও তৈরি করি, আর বাংলা বা ইংরেজিতে আপনার সাথে কথা বলি।")}</p>
+      <div class="actions">
+        <a class="btn btn-main" href="{MESSAGE}" rel="noopener">{icon("chat")}{t("Tell us your idea", "আইডিয়া জানান")}</a>
+        {whatsapp_button()}
+      </div>
+      <p class="svc-note">{t("There is no form to fill in. Just send us a message.", "কোনো ফর্ম পূরণ করতে হবে না। শুধু একটা মেসেজ পাঠান।")}</p>
+    </div>
+    {owner_photo()}
+  </div>
+</section>
+
+<section class="svc-build" aria-labelledby="build-title">
+  <div class="wrap">
+    <div class="head reveal"><p class="kicker">{t("What we can build", "কী কী বানাতে পারি")}</p><h2 id="build-title">{t("Some of the things we make", "যা যা আমরা বানাই")}</h2>
+      <p class="lead">{t("A few examples. If yours is not here, ask us anyway.", "কয়েকটি উদাহরণ। আপনারটা না থাকলেও আমাদের জিজ্ঞেস করুন।")}</p></div>
+    <dl class="promise-list three">{"".join(f'<div class="reveal reveal-scale spot">{icon(i, "i big")}<dt>{a}</dt><dd>{b}</dd></div>' for i, a, b in build)}</dl>
+    <p class="more"><a href="products.html">{t("Prefer ready-made software? See our products", "তৈরি সফটওয়্যার চান? আমাদের প্রোডাক্ট দেখুন")}{icon("arrow", "i arrow")}</a></p>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="head how-head"><p class="kicker">{t("How it works", "কীভাবে কাজ করে")}</p><h2 id="how-title">{t("From your idea to working software", "আইডিয়া থেকে কাজের সফটওয়্যার")}</h2>
+      <p class="lead">{t("Four steps, and we stay in touch the whole way.", "চারটি ধাপ, আর পুরো সময় আমরা যোগাযোগে থাকি।")}</p></div>
+    {steps(how_steps)}
+  </div>
+</section>
+
+<section class="svc-tell" aria-labelledby="tell-title">
+  <div class="wrap svc-tell-grid">
+    <div class="head left reveal"><p class="kicker">{t("Before you message", "মেসেজ করার আগে")}</p><h2 id="tell-title">{t("What to tell us", "আমাদের কী জানাবেন")}</h2>
+      <p class="lead">{t("You do not need to know the technical words. Tell us about the job, and we will work out the rest together.", "প্রযুক্তির কঠিন শব্দ জানতে হবে না। কাজটা কী বলুন, বাকিটা আমরা একসাথে ঠিক করব।")}</p></div>
+    <ul class="checklist reveal">{"".join(f'<li><span class="tick">{icon("check")}</span><span>{x}</span></li>' for x in tell)}</ul>
+  </div>
+</section>
+{services_cta()}
+"""
+    return page("services.html", "On-demand software · Phoenix Softworks",
+                "Software built to order by Phoenix Softworks, Bangladesh. Tell us what you need and we will build it. Message us in Bangla or English.",
+                body, "services")
+
+
 def home():
     organization = json_ld({"@context": "https://schema.org", "@type": "Organization", "name": "Phoenix Softworks",
                             "url": ADDRESS, "logo": ADDRESS + "assets/logo.png", "slogan": "Software That Works for You",
@@ -565,6 +684,8 @@ def home():
     <p class="more how-more"><a href="how-to-buy.html">{t("How to buy", "কীভাবে কিনবেন")}{icon("arrow", "i arrow")}</a></p>
   </div>
 </section>
+
+{services_teaser()}
 
 <section class="company" id="company" aria-labelledby="company-title">
   <div class="wrap">
@@ -1246,12 +1367,12 @@ def not_found():
 
 
 TEMPLATED = [p for p in load_products() if p.get("page")]      # products written from the master template
-PAGES = (("index.html", home), ("products/index.html", products_page), ("how-to-buy.html", how_to_buy), ("contact.html", contact),
+PAGES = (("index.html", home), ("products/index.html", products_page), ("services.html", services_page), ("how-to-buy.html", how_to_buy), ("contact.html", contact),
          *[(f"products/{p['id']}.html", (lambda p=p: product_page(p))) for p in TEMPLATED],
          ("products/palmcursor.html", palmcursor), ("products/palmcursor-download.html", palmcursor_download),
          ("products/palmcursor-quick-start.html", quick_start), ("products/palmcursor-terms.html", palmcursor_terms),
          ("terms.html", terms), ("privacy.html", privacy), ("404.html", not_found))
-SEARCHABLE = ("", "products/", "how-to-buy.html", "contact.html",
+SEARCHABLE = ("", "products/", "services.html", "how-to-buy.html", "contact.html",
               *[f"products/{p['id']}.html" for p in TEMPLATED if not p.get("demo")], "products/palmcursor.html", "products/palmcursor-download.html",
               "products/palmcursor-quick-start.html", "products/palmcursor-terms.html", "terms.html", "privacy.html")
 # addresses that were live before and now lead on (each keeps ?lang=bn and #places)

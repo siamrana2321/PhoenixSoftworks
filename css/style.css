@@ -124,8 +124,6 @@ section { position: relative; padding: clamp(56px, 7vw, 96px) 0; }
 .head.left { margin-inline: 0; text-align: left; }
 .head .lead { margin-inline: auto; }
 .head.left .lead { margin-inline: 0; }
-.kicker { display: inline-flex; align-items: center; gap: 12px; font: 600 15px/1.3 var(--display); letter-spacing: .02em; color: var(--orchid); margin-bottom: 14px; }
-.kicker::before { content: ""; width: 24px; transition: width .8s var(--ease) .15s; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--ember), var(--magenta)); }
 .glow { position: absolute; border-radius: 50%; filter: blur(70px); z-index: -2; pointer-events: none; animation: drift 26s ease-in-out infinite alternate; will-change: transform; }
 .glow.g2 { animation-duration: 32s; animation-direction: alternate-reverse; }
 .glow.g3 { animation-duration: 38s; }
@@ -446,7 +444,6 @@ html.js .reveal { opacity: 0; translate: 0 24px; transition: opacity .8s var(--e
 html.js .reveal-scale { scale: .96; }
 html.js .service-list .reveal { translate: 28px 20px; }
 html.js .reveal.seen { opacity: 1; translate: 0 0; scale: 1; }
-html.js .head:not(.seen) .kicker::before { width: 0; }
 /* things that loop pause when their section is off screen or the tab is hidden */
 section.off, section.off *, section.off *::before, section.off *::after,
 html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animation-play-state: paused !important; }
@@ -460,7 +457,6 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
   html.js .ticks li { opacity: 1; translate: none; } html.js .ticks li::before { scale: 1; }
   html.js .step-n { opacity: 1; scale: 1; }
   html.js .steps::before { transform: none !important; }
-  html.js .head .kicker::before { width: 24px; }
   .bird-move, .stage, .devices { transform: none !important; }
 }
 
@@ -1280,3 +1276,111 @@ main > section.cta-band { background: none; padding-top: clamp(16px, 3vw, 32px);
 .read-hero { padding-bottom: 0; }
 @media (max-width: 480px) { .read .intro { font-size: 17px; } }
 .read > p, .read > h2 { max-width: 980px; margin-inline: auto; }
+
+
+/* ============================================================ on-demand software (services): the page, and the panel on the home page */
+.svc-hero { position: relative; overflow: hidden; padding: clamp(104px, 12vw, 132px) 0 clamp(32px, 4vw, 56px); }
+.svc-hero .glow.g1 { width: 760px; height: 620px; left: -240px; top: -12%; background: radial-gradient(circle, rgba(123, 53, 245, .38), transparent 64%); }
+.svc-hero .glow.g2 { width: 560px; height: 520px; right: -160px; bottom: -10%; background: radial-gradient(circle, rgba(212, 59, 234, .24), transparent 64%); }
+.svc-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.svc-copy h1 { font-size: var(--fs-h1); line-height: 1.1; }
+.svc-copy .lead { max-width: 56ch; margin-top: 16px; }
+.svc-copy .actions { margin-top: 28px; }
+.svc-note { margin-top: 16px; color: var(--muted); font-size: 15px; }
+.svc-copy > * { animation: rise-in 1s var(--ease) both; }
+.svc-copy > :nth-child(2) { animation-delay: .08s; } .svc-copy > :nth-child(3) { animation-delay: .16s; } .svc-copy > :nth-child(4) { animation-delay: .24s; }
+.svc-copy > :nth-child(5) { animation-delay: .32s; } .svc-copy > :nth-child(6) { animation-delay: .4s; }
+
+/* the portrait: the cut-out sits on a lit panel, flush at its foot */
+.svc-photo { position: relative; margin: 0; width: min(100%, 440px); justify-self: center; aspect-ratio: 1 / 1.06; overflow: hidden; border-radius: 32px; border: 1px solid var(--line);
+  background: radial-gradient(70% 55% at 50% 36%, rgba(200, 107, 250, .42), transparent 72%), radial-gradient(60% 46% at 88% 100%, rgba(255, 164, 110, .26), transparent 72%), linear-gradient(180deg, #221058, #0e1030); }
+.svc-photo img { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: auto; }
+.svc-photo figcaption { position: absolute; left: 16px; bottom: 16px; display: grid; gap: 2px; padding: 10px 16px; border-radius: 14px; line-height: 1.3;
+  background: rgba(7, 9, 25, .66); border: 1px solid var(--line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.svc-photo figcaption b { font: 700 16px/1.3 var(--display); }
+.svc-photo figcaption span { font-size: 13px; color: var(--muted); }
+.svc-halo { position: absolute; left: 50%; top: 4%; width: 74%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; pointer-events: none; border: 1px solid rgba(232, 170, 255, .22);
+  box-shadow: 0 0 60px rgba(168, 85, 247, .25), inset 0 0 50px rgba(168, 85, 247, .12); }
+
+.svc-build .more { text-align: center; margin-top: clamp(24px, 3.5vw, 36px); }
+
+.svc-tell-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.svc-tell .head { margin-bottom: 0; }
+.checklist { list-style: none; border: 1px solid var(--line); border-radius: 24px; background: rgba(14, 16, 48, .55); padding: 8px clamp(18px, 3vw, 32px); }
+.checklist li { display: flex; align-items: center; gap: 16px; padding: 18px 0; font-size: 17px; line-height: 1.5; }
+.checklist li + li { border-top: 1px solid var(--line); }
+.tick { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(139, 61, 255, .22); border: 1px solid rgba(200, 107, 250, .45); }
+.tick svg { width: 18px; height: 18px; fill: none; stroke: var(--orchid); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* home: a wide panel, words left and the portrait flush at the foot on the right */
+.svc-teaser { padding: clamp(32px, 4vw, 56px) 0; }
+.svc-panel { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: end; gap: clamp(16px, 4vw, 56px);
+  border-radius: 36px; border: 1px solid var(--line); padding: clamp(32px, 5vw, 64px) clamp(24px, 5vw, 72px) 0;
+  background: radial-gradient(50% 80% at 82% 100%, rgba(212, 59, 234, .34), transparent 72%), radial-gradient(40% 60% at 4% 0%, rgba(139, 61, 255, .3), transparent 70%), radial-gradient(30% 40% at 96% 8%, rgba(255, 164, 110, .14), transparent 70%), #0e1030; }
+.svc-text { align-self: center; padding-bottom: clamp(32px, 5vw, 64px); }
+.svc-text h2 { font-size: var(--fs-h2); line-height: 1.12; }
+.svc-text .lead { max-width: 48ch; }
+.svc-ticks { list-style: none; display: grid; gap: 10px; margin-top: 22px; }
+.svc-ticks li { display: flex; align-items: center; gap: 12px; color: #e8e2ff; }
+.svc-ticks svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--ember); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.svc-photo.bare { width: min(100%, 400px); aspect-ratio: auto; border: 0; border-radius: 0; background: none; overflow: visible; justify-self: end; align-self: end; }
+.svc-photo.bare img { position: static; }
+.svc-photo.bare .svc-halo { top: 6%; width: 80%; }
+
+@media (max-width: 880px) {
+  .svc-grid, .svc-tell-grid { grid-template-columns: 1fr; }
+  .svc-photo { width: min(100%, 380px); }
+  .svc-panel { grid-template-columns: 1fr; padding-top: 32px; gap: 0; border-radius: 28px; }
+  .svc-text { padding-bottom: 8px; }
+  .svc-photo.bare { justify-self: center; width: min(86%, 340px); }
+}
+@media (max-width: 480px) { .checklist li { font-size: 16px; padding: 15px 0; } .svc-panel { padding-inline: 20px; } }
+@media (max-width: 1020px) { nav.main.open > :nth-child(6) { transition-delay: .36s; } }
+@media (prefers-reduced-motion: reduce) { .svc-copy > * { animation: none; } }
+
+
+/* ============================================================ the small heading above each title: a slanted badge with three slashes (no long dash) */
+.kicker { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 12px; margin: 4px 0 18px; padding: 10px 26px 10px 18px;
+  font: 700 13px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: #fff; }
+.kicker::after { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(-18deg); border-radius: 5px; border: 1px solid rgba(168, 85, 247, .75);
+  background: linear-gradient(100deg, rgba(139, 61, 255, .26), rgba(14, 16, 48, .75)); box-shadow: 0 0 22px -4px rgba(168, 85, 247, .6), inset 0 0 14px rgba(168, 85, 247, .18); }
+.kicker::before { content: ""; flex: none; width: 22px; height: 14px; transform: skewX(-18deg); background: linear-gradient(90deg, #8b3dff, #e9a0ff);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 9px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 9px); }
+html.lang-bn .kicker { letter-spacing: .04em; text-transform: none; }
+@media (max-width: 480px) { .kicker { font-size: 12px; letter-spacing: .13em; padding: 9px 22px 9px 16px; } }
+
+/* the card on the home page: words, the three main kinds of work, and the portrait in a glowing ring */
+.svc-panel { grid-template-columns: minmax(0, 1.15fr) minmax(0, .8fr) minmax(0, .75fr); align-items: center; padding: clamp(32px, 4.5vw, 56px) clamp(24px, 5vw, 72px); gap: clamp(20px, 3.5vw, 52px); }
+.svc-text { padding-bottom: 0; }
+.svc-kinds { list-style: none; display: grid; gap: 28px; align-self: stretch; align-content: center; padding-inline: clamp(20px, 3vw, 44px); border-inline: 1px solid var(--line); }
+.svc-kinds li { display: flex; align-items: center; gap: 18px; font: 600 17px/1.35 var(--display); }
+.kind-ico { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; border: 1px solid rgba(200, 107, 250, .5); box-shadow: 0 0 22px -4px rgba(168, 85, 247, .6); }
+.kind-ico svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.kind-ico.violet { background: linear-gradient(145deg, #7b35f5, #4a1fa3); }
+.kind-ico.blue { background: linear-gradient(145deg, #3b5bdb, #1a2a7a); border-color: rgba(120, 150, 255, .6); box-shadow: 0 0 22px -4px rgba(90, 120, 255, .6); }
+.kind-ico.pink { background: linear-gradient(145deg, #c026d3, #6b1a8a); }
+
+/* the portrait: a round picture in a glowing ring (home card and the Services page) */
+.svc-photo, .svc-photo.bare { position: relative; overflow: visible; aspect-ratio: auto; width: min(100%, 300px); justify-self: center; align-self: center; border: 0; border-radius: 0; background: none; margin: 0; }
+.svc-photo::before { content: ""; display: block; aspect-ratio: 1; border-radius: 50%; border: 3px solid #a855f7; box-shadow: 0 0 0 6px rgba(168, 85, 247, .12), 0 0 46px rgba(168, 85, 247, .55), inset 0 0 40px rgba(168, 85, 247, .25);
+  background: radial-gradient(70% 60% at 50% 40%, rgba(200, 107, 250, .5), transparent 75%), radial-gradient(60% 50% at 80% 100%, rgba(255, 164, 110, .22), transparent 70%), linear-gradient(180deg, #2a1262, #120a34); }
+.svc-photo img, .svc-photo.bare img { position: absolute; left: 3px; top: 3px; right: auto; bottom: auto; width: calc(100% - 6px); height: auto; aspect-ratio: 1; clip-path: circle(50% at 50% 50%); }
+.svc-photo .svc-halo { display: none; }
+.svc-photo figcaption { position: static; display: grid; justify-items: center; gap: 2px; margin-top: 18px; padding: 0; background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; text-align: center; }
+.svc-photo figcaption b { font-size: 18px; }
+.svc-photo figcaption span { font-size: 14px; }
+.svc-grid .svc-photo { width: min(100%, 400px); }
+@media (max-width: 880px) {
+  .svc-panel { grid-template-columns: 1fr; padding: 32px 24px 36px; gap: 28px; }
+  .svc-kinds { border-inline: 0; border-block: 1px solid var(--line); padding: 24px 0; gap: 20px; }
+  .svc-photo, .svc-photo.bare { width: min(70%, 280px); }
+  .svc-grid .svc-photo { width: min(80%, 340px); }
+}
+
+/* the title under the small badge: every word starts with a capital letter (Who We Are) */
+.kicker + h1, .kicker + h2 { text-transform: capitalize; }
+html.lang-bn .kicker + h1, html.lang-bn .kicker + h2 { text-transform: none; }
+.svc-text h2 { font-size: clamp(26px, 2.9vw, 38px); }
+
+/* home hero: more room between the phoenix and the words */
+@media (min-width: 881px) { .hero-home .hero-grid { gap: clamp(56px, 10vw, 180px); } }
