@@ -683,6 +683,36 @@ html:not(.js) .seg { display: none; }
   .qs-art { padding: 22px 12px; } .qs-next svg { rotate: 90deg; } }
 @media print { header.top, footer, .qs-bar, .to-top, .cta-band { display: none !important; } html[data-qs="bn"] .qs-en { display: none; } }
 
+/* the phone app's page: the download comes first; a code for people reading on a PC; the phone's own questions, drawn */
+html[data-qs="bn"] img.qs-bn { display: block; }
+html:not(.js) img.qs-bn { display: none; }
+.app-get { display: flex; align-items: center; justify-content: space-between; gap: clamp(24px, 5vw, 72px); }
+.app-get .actions { margin-top: 26px; }
+.app-get .small { margin: 14px 0 0; font-size: 15px; }
+.app-qr { flex: none; width: 212px; margin: 0; text-align: center; }
+.app-qr img { width: 180px; height: 180px; margin: 0 auto; border-radius: 16px; }
+.app-qr figcaption { margin-top: 12px; font: 500 14px/1.4 var(--body); color: var(--muted); }
+.inside { display: none; max-width: 62ch; margin-top: 22px; }
+.inside-app .inside { display: block; }
+.inside-app .not-inside { display: none; }
+@media (hover: none), (max-width: 760px) { .app-qr { display: none; } }
+.qs-sub { margin: 52px 0 22px; font-size: 22px; scroll-margin-top: 150px; }
+.qs-three { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr); gap: clamp(20px, 3.5vw, 44px); align-items: center; margin: 30px 0; }
+.qs-three .qs-fig { margin: 0; }
+.qs-three .phone { width: min(230px, 100%); }
+.pc-box img { width: 100%; max-width: 405px; height: auto; margin: 0 auto; border-radius: 10px; border: 1px solid var(--hair); box-shadow: 0 22px 40px -22px #000; }
+.qs-ph.dim .pg { display: grid; align-items: center; background: #8d8d92; }
+.qs-ph .ask { padding: 14px 13px 11px; border-radius: 18px; background: #eeedf4; }
+.qs-ph .ask b { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.qs-ph .ask p { margin: 8px 0 12px; font-size: 12px; color: #33343a; }
+.qs-ph .ask .row { display: flex; justify-content: flex-end; align-items: center; gap: 12px; color: #3f5590; font-weight: 600; }
+.qs-ph .sw { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 6px; font-size: 12.5px; }
+.qs-ph .sw i { position: relative; flex: none; width: 32px; height: 19px; border-radius: 99px; background: #46598f; }
+.qs-ph .sw i::after { content: ""; position: absolute; right: 3px; top: 3px; width: 13px; height: 13px; border-radius: 50%; background: #fff; }
+.qs-ph .nb { margin: 7px 0; text-align: right; }
+.qs-ph .fine { font-size: 11px; }
+@media (max-width: 620px) { .qs-art { flex-direction: column; } .qs-three { grid-template-columns: 1fr 1fr; gap: 22px 16px; align-items: start; } .qs-three .qs-fig:last-child { grid-column: 1 / -1; } }
+
 /* ============================================================ "From your hand to your PC": the animated phone, Wi-Fi and PC picture on the PalmCursor page */
 :root { --gv: 168, 85, 247; --ge: 255, 164, 110; --gm: 212, 59, 234; --r-s: 10px; --r-m: 18px; }
 .link-art { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 36px); max-width: 860px; margin: 0 auto clamp(40px, 5vw, 60px); }
@@ -1256,6 +1286,7 @@ main > section.cta-band { background: none; padding-top: clamp(16px, 3vw, 32px);
 .read-hero + .qs-bar { margin-top: clamp(20px, 3vw, 32px); }
 @media (max-width: 640px) {
   .pc-tabs a { display: flex; width: 100%; min-height: 40px; }
+  .pc-tabs li:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .pc-tabs ul { gap: 8px; }
   .crumbs ol { font-size: 13px; gap: 2px 7px; }
   .crumbs li + li::before { margin-right: 7px; }

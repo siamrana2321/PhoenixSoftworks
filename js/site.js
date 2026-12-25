@@ -334,9 +334,10 @@
     const set = (lang, remember) => {
       html.dataset.qs = lang;
       for (const b of $$('button', seg)) b.setAttribute('aria-pressed', b.dataset.qs === lang ? 'true' : 'false');
-      if (remember) { const u = new URL(location.href); if (lang === 'bn') u.searchParams.set('lang', 'bn'); else u.searchParams.delete('lang'); history.replaceState(null, '', u); }
+      if (remember) { const u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u); }
     };
-    set(new URLSearchParams(location.search).get('lang') === 'bn' ? 'bn' : 'en', false);
+    const asked = new URLSearchParams(location.search).get('lang') || navigator.language || '';   // a phone set to Bangla starts in Bangla
+    set(asked.startsWith('bn') ? 'bn' : 'en', false);
     for (const b of $$('button', seg)) b.addEventListener('click', () => set(b.dataset.qs, true));
     const links = $$('.qs-toc a'), targets = links.map(a => $(a.getAttribute('href'))).filter(Boolean);
     if ('IntersectionObserver' in window && targets.length) {
@@ -345,6 +346,13 @@
       }, { rootMargin: '-30% 0px -60% 0px' });
       targets.forEach(el => spy.observe(el));
     }
+  }
+
+  // ------------------------------------------------------------ opened inside Messenger, Facebook or Instagram: their own browsers drop downloads
+  // without a word, so the app's page offers to open itself in the phone's real browser (an address that Android understands)
+  if (/Android/.test(navigator.userAgent) && /FBAN|FBAV|FB_IAB|Messenger|Instagram/.test(navigator.userAgent)) {
+    html.classList.add('inside-app');
+    for (const a of $$('a[data-outside]')) a.href = 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;end';
   }
 
   // home page: the menu scrolls to the parts of the page and marks the one you are reading

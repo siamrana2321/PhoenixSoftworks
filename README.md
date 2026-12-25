@@ -9,8 +9,9 @@ The site is in English only.
 | `products/index.html` | Products: every product as a card, drawn from `assets/js/products.js` |
 | `products/demo-one.html`, `products/demo-two.html` | sample products, written from the master template |
 | `products/palmcursor.html` | PalmCursor's own page: two Facebook videos, setup, features, prices, questions |
-| `products/palmcursor-download.html` | PalmCursor's download page: the installer, the free-trial steps, the Windows and Chrome warnings explained, how to order, renew or move to a new PC |
-| `products/palmcursor-quick-start.html` | PalmCursor's Quick Start guide (install, connect, free trial and buying, using it, problems), with a contents bar and an **English / Bangla** switch (`?lang=bn` makes a shareable Bangla link). The two warning screens are drawings in the site's own CSS (`.qs-win`, `.qs-ph`); the rest are real screenshots (`assets/palmcursor/qs-*.png`). It is written in `quick_start()` in `tools/build.py`; every sentence is given in both languages by `bi(en, bn)` |
+| `products/palmcursor-download.html` | PalmCursor's download page: the installer, the phone app, the free-trial steps, the Windows warning explained, how to order, renew or move to a new PC |
+| `products/palmcursor-app.html` | **The Android app** (the code on PalmCursor's Home page leads here, through the Worker's `/go/app`): the download button, the phone's install questions drawn (`APP_ART`), connecting with pictures, what to check if the PC is not found, and that iPhone does not work. English / Bangla switch; a phone set to Bangla starts in Bangla. Written in `palmcursor_app()` in `tools/build.py` |
+| `products/palmcursor-quick-start.html` | PalmCursor's Quick Start guide (install, connect, free trial and buying, using it, problems), with a contents bar and an **English / Bangla** switch (`?lang=bn` makes a shareable Bangla link). The app comes first; the way through the phone's browser is under `#browser`. The two warning screens are drawings in the site's own CSS (`.qs-win`, `.qs-ph`); the rest are real screenshots (`assets/palmcursor/qs-*.png`, `app-*.png`, `pc-allow*.png`; the ones ending in `-bn` show in Bangla). It is written in `quick_start()` in `tools/build.py`; every sentence is given in both languages by `bi(en, bn)` |
 | `products/palmcursor-terms.html` | PalmCursor's licence terms (from `tools/palmcursor-terms.txt`, a copy of the program's `EULA.txt`) |
 | `services.html` | **On-demand software**: the page for custom work (hero with the owner's portrait, what we can build, how it works, what to tell us, a Messenger/WhatsApp call). There is no form on purpose: the privacy page says the site has none. Written by `services_page()` in `tools/build.py`; the same portrait is on the home page in a panel (`services_teaser()`). To change the name and the line under the portrait, edit `OWNER_NAME` and `OWNER_LINE` above `owner_photo()`. The picture is `assets/siam.webp` (and `siam-small.webp` for phones): the photo with its background removed. The list of things we build (`build`), the four steps (`how_steps`) and the checklist (`tell`) are in `services_page()` |
 | `how-to-buy.html` | How to buy: the four steps and what to know before ordering (in the menu and the footer) |
@@ -65,7 +66,7 @@ JavaScript a visitor gets a link to PalmCursor and to the Products page.
 
 **This is a company site that will hold many products.** The menu is Home, Products, Company, How to buy and a Contact us button; no single product is ever a menu item. On the home page the menu scrolls to the parts of the page and marks the one you are reading; on other pages it links back. How to buy is in the footer and on the product pages. Moving between pages fades instead of flashing. Product pages show where you are with a breadcrumb (Home › Products › PalmCursor). Every page has a back-to-the-top button (it appears after a few screens), and moving between pages fades instead of flashing (browsers that cannot do that just load the page). Each
 product gets its **own** pages in `products/`: `palmcursor.html` (the product), `palmcursor-download.html` (its download),
-`palmcursor-quick-start.html` (its guide) and `palmcursor-terms.html` (its licence terms). The company pages (`index.html`, `terms.html`, `privacy.html`) stay
+`palmcursor-app.html` (its phone app), `palmcursor-quick-start.html` (its guide) and `palmcursor-terms.html` (its licence terms). The company pages (`index.html`, `terms.html`, `privacy.html`) stay
 general. To add a product, add it to `assets/js/products.js` (see above), copy those product functions in `tools/build.py` for its pages, and give its terms their own
 `tools/<product>-terms.txt`. Download buttons belong to a **product**, never to the company-level menu.
 
@@ -81,6 +82,11 @@ follows at once: nothing here needs editing, building or pushing.
   sends the visitor to Drive's direct-download address, so the download **starts by itself** (no Drive page).
   `/go/installer-page` is the normal Drive page, offered as "open the download page" if the download does not
   start. The **Quick Start guide** is a page of this site (`palmcursor-quick-start.html`), so its **Read** button is a plain link and needs no Worker setting.
+- **The phone app** is a file of this site: `downloads/PalmCursor-<version>.apk`, made by PalmCursor's `python android/make_app.py release`. To publish a new one,
+  put it in `downloads/`, remove the old one and build: the page takes the newest file and shows its version and size. Only ever put a file here that is signed with the real
+  app key (the script checks it), or phones cannot update. `assets/palmcursor/qr-app.svg` is the code for `/go/app`.
+- **Messenger, Facebook and Instagram** open links in a browser of their own, where downloads fail without a word (Android; table in https://github.com/shalanah/inapp-debugger).
+  `js/site.js` notices it, and the app page then shows **Open in the browser** (an `intent://` address) instead of the download button.
 - The **Download** buttons (installer) and the **WhatsApp** buttons are marked `data-need="…"`. They stay
   hidden until the Worker's `/api/config` says that link is set (`js/site.js` asks it, and the CSS rule at the end of
   `css/style.css` hides the others). A button marked `data-without="installer"` ("Ask us for the download link")
@@ -171,7 +177,8 @@ it to a host that allows that.
 - **Launch price:** the page switches to the normal price by itself on 1 February 2027. The
   video (`assets/palmcursor/promo.mp4`) still mentions the offer: replace it then.
 - **Terms:** after changing PalmCursor's `EULA.txt`, copy it to `tools/palmcursor-terms.txt` and build.
-- **Screens:** `assets/palmcursor/` holds copies of PalmCursor's guide pictures.
+- **Screens:** `assets/palmcursor/` holds copies of PalmCursor's guide pictures (`qs-install` is `pc-install`, `qs-home` is `pc-home`, `qs-browser` is `pc-home-browser`).
+- **The second video** on the PalmCursor page shows version 1 (address and PIN), and its text says so. Replace it when a video of version 2 exists (`REELS` in `tools/build.py`).
 - **The phoenix:** to change it, replace `tools/brand/phoenix-original.png` (a see-through picture) and
   run `python tools/phoenix_art.py` (needs `pip install pillow numpy opencv-python` once). It cleans the
   edge, makes the pictures, traces the small SVG emblem for the header, footer and browser tab, and then
@@ -190,8 +197,8 @@ Only a product that needs something the template does not have (like PalmCursor'
 `assets/<product>/` and change the folder in those two functions if needed.
 
 **How the pages connect (17 Dec 2026).** Every page has the menu, the footer and a breadcrumb trail (Home > Products > PalmCursor ...).
-The four PalmCursor pages (overview, download, Quick Start, licence terms) share one top, built by `pc_top()` in `tools/build.py`: the breadcrumbs, then a
-bar with the product on the left and its four pages on the right. Do not put breadcrumbs or the product badge in those pages' own headings; `pc_top()`
+The five PalmCursor pages (overview, download, phone app, Quick Start, licence terms: `PC_TABS`) share one top, built by `pc_top()` in `tools/build.py`: the breadcrumbs, then a
+bar with the product on the left and its pages on the right. Do not put breadcrumbs or the product badge in those pages' own headings; `pc_top()`
 takes them out and puts them in the bar. Every page uses the same width (`--wrap`) between the same two edges: the header, the PalmCursor bar, the headings and the text. Do not narrow a page.
 Terms, Privacy and licence terms are plain documents built by `doc_page()`: the title, then one panel with the intro and the numbered text. All their
 paragraphs are justified (`text-align: justify` with hyphenation, in `css/style.css`); the capital-letter headings of the licence terms are set as sentences.

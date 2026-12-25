@@ -34,6 +34,12 @@ PAGE = go("facebook")
 MESSAGE = go("messenger")
 TERMS_SOURCE = ROOT / "tools" / "palmcursor-terms.txt"  # a copy of PalmCursor's EULA.txt
 
+
+def phone_app():
+    """The newest PalmCursor app in downloads/ (made by PalmCursor's android/make_app.py): its address, version and size."""
+    newest = max((ROOT / "downloads").glob("PalmCursor-*.apk"), key=lambda f: [int(n) for n in re.findall(r"\d+", f.stem)])
+    return f"downloads/{newest.name}", newest.stem.split("-")[1], f"{round(newest.stat().st_size / 1024)} KB"
+
 # The site is in English only. The Bangla words are kept beside the English ones in t(...);
 # set this to True and build again to bring back the English/Bangla switch.
 BANGLA = False
@@ -107,7 +113,7 @@ def page(name, title, description, body, current="", root="", head_extra="", noi
     switch = '<button class="lang" type="button">বাংলা</button>' if BANGLA else ""
     address = ADDRESS + {"index.html": "", "products/index.html": "products/"}.get(name, name)
     robots = '<meta name="robots" content="noindex">\n' if noindex else ""
-    if name in ("products/palmcursor.html", "products/palmcursor-download.html", "products/palmcursor-quick-start.html", "products/palmcursor-terms.html"):
+    if name in [f"products/{href}" for href, _, _ in PC_TABS]:
         body = pc_top(body, name)
     doc = f"""<!DOCTYPE html>
 <html lang="en">
@@ -228,11 +234,11 @@ def crumbs(*items):
 
 
 PC_TABS = (("palmcursor.html", "Overview", "ওভারভিউ"), ("palmcursor-download.html", "Download", "ডাউনলোড"),
-           ("palmcursor-quick-start.html", "Quick Start", "কুইক স্টার্ট"), ("palmcursor-terms.html", "Licence terms", "লাইসেন্স শর্ত"))
+           ("palmcursor-app.html", "Phone app", "ফোনের অ্যাপ"), ("palmcursor-quick-start.html", "Quick Start", "কুইক স্টার্ট"), ("palmcursor-terms.html", "Licence terms", "লাইসেন্স শর্ত"))
 
 
 def pc_top(body, name):
-    """The same top for all four PalmCursor pages: the breadcrumbs, then one bar with the product on the left and its pages on the right.
+    """The same top for all the PalmCursor pages: the breadcrumbs, then one bar with the product on the left and its pages on the right.
     The breadcrumbs and the product badge are taken out of the page's own heading, so nothing is said twice."""
     here = name.split("/")[-1]
     m = re.search(r'<nav class="crumbs".*?</nav>', body, re.S)
@@ -242,7 +248,7 @@ def pc_top(body, name):
     items = "".join(f'<li><a href="{h}"{" aria-current=" + chr(34) + "page" + chr(34) if h == here else ""}>{t(en, bn)}</a></li>' for h, en, bn in PC_TABS)
     bar = (f'<div class="pc-top"><div class="wrap">{trail}<div class="pc-bar">'
            f'<a class="pc-id" href="palmcursor.html"><img src="assets/palmcursor/mark.svg" alt="" width="40" height="40">'
-           f'<span><b>PalmCursor</b>{t("For Windows 10 and 11", "Windows 10 ও 11-এর জন্য")}</span></a>'
+           f'<span><b>PalmCursor</b>{t("Windows 10 and 11, Android phone", "Windows 10 ও 11, Android ফোন")}</span></a>'
            f'<nav class="pc-tabs" aria-label="PalmCursor pages"><ul>{items}</ul></nav></div></div></div>\n')
     return bar + body
 
@@ -315,18 +321,20 @@ def steps(items):
 PC_FAQ = (
     ("Can I play games with it?", "এটা দিয়ে কি গেম খেলা যায়?",
      "Yes. Since version 1.2.0 the phone is also a game pad. It works with games that play on a keyboard and mouse. A game that only takes a real controller will not work, and some online games refuse input from software.", "হ্যাঁ। ১.২.০ থেকে ফোনটা গেমপ্যাডও। কীবোর্ড-মাউসে খেলা যায় এমন গেমে চলে। শুধু আসল কন্ট্রোলার নেয় এমন গেমে চলবে না, আর কিছু অনলাইন গেম সফটওয়্যারের ইনপুট নেয় না।"),
-    ("I already have PalmCursor. How do I get the game pad?", "আগে থেকেই আছে, গেমপ্যাড পাব কীভাবে?",
-     "Download the new setup file, run it and choose <b>Update installed copy</b>. Your licence, PIN and approved phones stay. It costs nothing extra.", "নতুন ফাইলটি নামিয়ে চালান আর <b>Update installed copy</b> চাপুন। লাইসেন্স, PIN ও ফোন থেকে যাবে। বাড়তি টাকা লাগে না।"),
+    ("Is there an app for the phone?", "ফোনের জন্য অ্যাপ আছে?",
+     "Yes, since version 2. The Android app finds your PC on your Wi-Fi by itself, so there is no address and no PIN to type. <a href=\"palmcursor-app.html\">Get the phone app</a>.", "হ্যাঁ, ভার্সন ২ থেকে। Android অ্যাপটি আপনার Wi-Fi-তে নিজেই PC খুঁজে নেয়, তাই ঠিকানা বা PIN লিখতে হয় না। <a href=\"palmcursor-app.html\">ফোনের অ্যাপ নিন</a>।"),
+    ("I already have PalmCursor. How do I get version 2?", "আগে থেকেই আছে, ভার্সন ২ পাব কীভাবে?",
+     "Download the new setup file and run it on the PC: it installs over the old one. Your licence, settings and phones stay, and it costs nothing extra. Then put the app on your phone.", "নতুন ফাইলটি নামিয়ে PC-তে চালান: পুরনোটির উপরেই ইনস্টল হবে। লাইসেন্স, সেটিং ও ফোন থেকে যাবে, বাড়তি টাকা লাগে না। তারপর ফোনে অ্যাপটি নিন।"),
     ("Does it work over the internet?", "ইন্টারনেটের মাধ্যমে চলে?",
      "No. The PC and the phone must be on the same Wi-Fi. That is also why your data stays at home.", "না। PC আর ফোন একই Wi-Fi-তে থাকতে হবে। তাই আপনার ডাটা আপনার কাছেই থাকে।"),
     ("Which phones are supported?", "কোন ফোনে চলে?",
-     "Android phones with the Chrome browser. We do not promise iPhone support.", "Chrome ব্রাউজার আছে এমন Android ফোন। iPhone-এর নিশ্চয়তা আমরা দিই না।"),
-    ("The phone says the connection is not private. Is that normal?", "ফোনে “connection is not private” দেখাচ্ছে, স্বাভাবিক?",
-     "Yes, the first time. Your own PC makes the certificate. Tap Advanced, then Proceed. You can compare the security code shown on the PC. See it with pictures in the <a href=\"palmcursor-quick-start.html#connect\">Quick Start</a>.", "হ্যাঁ, প্রথমবার। সার্টিফিকেটটি আপনার PC নিজেই তৈরি করে। Advanced → Proceed চাপুন। PC-তে দেখানো security code মিলিয়ে নিতে পারেন। ছবিসহ <a href=\"palmcursor-quick-start.html#connect\">দ্রুত গাইডে</a> দেখুন।"),
+     "Android phones with Android 8 or newer. iPhone and iPad do not work: they refuse this kind of connection.", "Android 8 বা নতুন Android ফোন। iPhone ও iPad-এ চলে না: এগুলো এই ধরনের সংযোগ নিতে দেয় না।"),
+    ("The phone asks if it may install the app. Is that normal?", "ফোন অ্যাপ ইনস্টলের অনুমতি চাইছে, স্বাভাবিক?",
+     "Yes. Android asks this once for every app that does not come from Google Play, and PalmCursor is not there yet. The <a href=\"palmcursor-app.html#install\">phone app page</a> shows each question with a picture. The app asks for no access to your photos, contacts, location or messages.", "হ্যাঁ। Google Play-র বাইরের যেকোনো অ্যাপেই Android একবার এটা জিজ্ঞেস করে, আর PalmCursor এখনো সেখানে নেই। <a href=\"palmcursor-app.html#install\">ফোনের অ্যাপের পেজে</a> প্রতিটি প্রশ্ন ছবিসহ আছে। অ্যাপটি আপনার ছবি, কন্টাক্ট, লোকেশন বা মেসেজ দেখার অনুমতি চায় না।"),
     ("Windows says it protected my PC. What do I do?", "Windows “protected your PC” দেখাচ্ছে?",
      "The installer is not signed with a paid certificate yet, so Windows may warn. If you got the file from the PalmCursor download page or from us, choose More info, then Run anyway.", "ইনস্টলারটি এখনো পেইড সার্টিফিকেটে সাইন করা নয়, তাই Windows সতর্ক করতে পারে। ফাইলটি PalmCursor-এর ডাউনলোড পেজ বা আমাদের থেকে পেলে More info → Run anyway দিন।"),
-    ("Can I install it on the phone as an app?", "ফোনে অ্যাপ হিসেবে ইনস্টল করা যায়?",
-     "You can add it to the home screen as a shortcut. The browser does not offer a full install.", "Home screen-এ শর্টকাট রাখতে পারবেন। পূর্ণ ইনস্টল ব্রাউজার দেয় না।"),
+    ("Can I use it without the app?", "অ্যাপ ছাড়া চালানো যায়?",
+     "Yes, in the phone's browser. Scan the code that the PC shows under <b>Phone browser</b>. The browser warns once, because your own PC makes the certificate. The <a href=\"palmcursor-quick-start.html#browser\">Quick Start</a> shows it with pictures.", "হ্যাঁ, ফোনের ব্রাউজারে। PC-তে <b>Phone browser</b>-এর নিচের কোডটি স্ক্যান করুন। ব্রাউজার একবার সতর্ক করে, কারণ সার্টিফিকেটটি আপনার PC নিজেই বানায়। <a href=\"palmcursor-quick-start.html#browser\">দ্রুত গাইডে</a> ছবিসহ আছে।"),
     ("I changed my PC or reinstalled Windows.", "PC বদলেছি বা Windows নতুন করে দিয়েছি।",
      "On the order page choose New PC, then enter your licence number and the new Device ID. It is free and the end date stays the same.", "অর্ডার পেজে New PC বেছে নিন, লাইসেন্স নম্বর ও নতুন Device ID দিন। টাকা লাগে না, মেয়াদ একই থাকে।"),
     ("How do I renew?", "কীভাবে রিনিউ করব?",
@@ -387,7 +395,7 @@ def products():
             points=(t("Touchpad, typing in Bangla and English, media keys", "টাচপ্যাড, বাংলা-ইংরেজি টাইপিং, মিডিয়া বাটন"),
                     t("See the PC screen on your phone and pinch to zoom", "ফোনে PC-র স্ক্রিন দেখুন, দুই আঙুলে জুম করুন"),
                     t("New: use the phone as a game pad", "নতুন: ফোনটাই গেমপ্যাড"),
-                    t("Nothing to install on the phone, no internet needed", "ফোনে কিছু ইনস্টল লাগে না, ইন্টারনেটও না")),
+                    t("The phone app finds your PC by itself", "ফোনের অ্যাপ নিজেই আপনার PC খুঁজে নেয়")),
             price=f'<span class="launch-only">{t("Launch offer: <b>৳399</b> for the first year. Free 1-day trial.", "লঞ্চ অফার: প্রথম বছর <b>৳৩৯৯</b>। ১ দিন ফ্রি ট্রায়াল।")}</span>'
                   f'<span class="after-only">{t("<b>৳799</b> a year or <b>৳99</b> a month. Free 1-day trial.", "বছরে <b>৳৭৯৯</b> অথবা মাসে <b>৳৯৯</b>। ১ দিন ফ্রি ট্রায়াল।")}</span>',
             link=t("See PalmCursor", "PalmCursor দেখুন"),
@@ -778,7 +786,7 @@ def contact():
 REELS = [
     {"id": "1641029227246766", "title": "PalmCursor in forty seconds", "text": "What it does and how it feels, in under a minute.",
      "poster": "assets/palmcursor/reel-overview.webp", "alt": "Cover of the video: PalmCursor in forty seconds"},
-    {"id": "1157682527178541", "title": "How to install it", "text": "Six easy steps, from the download to the first click.",
+    {"id": "1157682527178541", "title": "How to install version 1", "text": "The older way, with the address and the PIN. Version 2 is shorter: the app finds your PC.",
      "poster": "assets/palmcursor/reel-install.webp", "alt": "Cover of the video: how to install PalmCursor, showing the installer window"},
 ]
 
@@ -824,14 +832,14 @@ def palmcursor():
                      ("play", "Media and shortcuts", "মিডিয়া ও শর্টকাট", "Volume, play and pause, F-keys and common shortcuts.", "ভলিউম, প্লে-পজ, F-কী ও দরকারি শর্টকাট।"),
                      ("clip", "Shared clipboard", "ক্লিপবোর্ড শেয়ার", "Send copied text from phone to PC and back.", "কপি করা লেখা ফোন ও PC-র মধ্যে আদান-প্রদান।"),
                      ("power", "Power control", "পাওয়ার কন্ট্রোল", "Lock, sleep, restart or shut down the PC.", "PC লক, স্লিপ, রিস্টার্ট বা বন্ধ করুন।"),
-                     ("shield", "Encrypted, on your network", "এনক্রিপ্টেড, আপনার নেটওয়ার্কে", "Phones join with a PIN. Nothing goes to the internet.", "PIN দিয়ে ফোন যুক্ত হয়। কিছুই ইন্টারনেটে যায় না।"),
-                     ("phone", "No app on the phone", "ফোনে অ্যাপ লাগে না", "It opens in the phone's browser.", "ফোনের ব্রাউজারেই চলে।"))
+                     ("shield", "Encrypted, on your network", "এনক্রিপ্টেড, আপনার নেটওয়ার্কে", "You allow each phone on the PC. Nothing goes to the internet.", "প্রতিটি ফোন আপনি PC-তে অনুমতি দেন। কিছুই ইন্টারনেটে যায় না।"),
+                     ("phone", "The app finds your PC", "অ্যাপ নিজেই PC খুঁজে নেয়", "No address to type and no PIN.", "ঠিকানা বা PIN লিখতে হয় না।"))
     shots = (("phone-main", "Touchpad", "টাচপ্যাড"), ("phone-keys", "Keys", "কী"), ("phone-media", "Media", "মিডিয়া"),
              ("phone-screen", "Screen view", "স্ক্রিন ভিউ"), ("phone-clipboard", "Clipboard", "ক্লিপবোর্ড"), ("phone-power", "Power", "পাওয়ার"))
     faq = PC_FAQ
-    setup = ((t("Install on the PC", "PC-তে ইনস্টল করুন"), t("Download the setup file from the PalmCursor download page, run it and press Install.", "PalmCursor-এর ডাউনলোড পেজ থেকে ফাইলটি নিয়ে চালান এবং Install চাপুন।")),
-             (t("Open the address", "ঠিকানাটি খুলুন"), t("On the same Wi-Fi, type the address the PC shows into Chrome.", "একই Wi-Fi-তে, PC-তে দেখানো ঠিকানাটি Chrome-এ লিখুন।")),
-             (t("Enter the PIN", "PIN দিন"), t("Type the PIN from the PC. Your phone is now the remote.", "PC-র PIN দিন। ফোনই এখন রিমোট।")))
+    setup = ((t("Install on the PC", "PC-তে ইনস্টল করুন"), t("Download the setup file from the PalmCursor download page, run it and press Accept and install.", "PalmCursor-এর ডাউনলোড পেজ থেকে ফাইলটি নিয়ে চালান এবং Accept and install চাপুন।")),
+             (t("Put the app on your phone", "ফোনে অ্যাপটি নিন"), t("Scan the code that the PC shows with your phone's camera, and install the app.", "PC-তে দেখানো কোডটি ফোনের ক্যামেরা দিয়ে স্ক্যান করে অ্যাপটি ইনস্টল করুন।")),
+             (t("Tap your PC", "আপনার PC-তে চাপ দিন"), t("The app finds your PC by itself. Tap it, press Allow on the PC, and the phone is your remote.", "অ্যাপ নিজেই আপনার PC খুঁজে নেয়। নামে চাপ দিন, PC-তে Allow চাপুন, ফোনই এখন রিমোট।")))
 
     def buy(cls, label, href=ORDER):
         return f'<a class="btn {cls}" href="{href}" rel="noopener">{label}</a>'
@@ -844,9 +852,9 @@ def palmcursor():
       {crumbs((t("Home", "হোম"), "index.html"), (t("Products", "প্রোডাক্ট"), "products.html"), ("PalmCursor", None))}
       <p class="product-badge"><img src="assets/palmcursor/mark.svg" alt="" width="40" height="40"><span><b>PalmCursor</b>{t("For Windows 10 and 11", "Windows 10 ও 11-এর জন্য")}</span></p>
       <h1>{t("Your phone is now your PC's mouse and keyboard", "আপনার ফোনই এখন PC-র মাউস ও কীবোর্ড")}</h1>
-      <p class="new-line"><a href="#gamepad"><b>{t("New", "নতুন")}</b> {t("Your phone is now a game pad too", "আপনার ফোন এখন গেমপ্যাডও")}</a></p>
-      <p class="lead">{t("Watching a film and tired of getting up? Control your PC from the sofa with the Android phone in your hand. No app to install on the phone.",
-                        "মুভি দেখতে দেখতে বারবার উঠতে হচ্ছে? হাতের Android ফোন দিয়েই সোফা থেকে PC চালান। ফোনে কোনো অ্যাপ ইনস্টল লাগে না।")}</p>
+      <p class="new-line"><a href="palmcursor-app.html"><b>{t("New", "নতুন")}</b> {t("The phone app: it finds your PC by itself", "ফোনের অ্যাপ: নিজেই আপনার PC খুঁজে নেয়")}</a></p>
+      <p class="lead">{t("Watching a film and tired of getting up? Control your PC from the sofa with the Android phone in your hand. The app finds your PC by itself: nothing to type.",
+                        "মুভি দেখতে দেখতে বারবার উঠতে হচ্ছে? হাতের Android ফোন দিয়েই সোফা থেকে PC চালান। অ্যাপ নিজেই আপনার PC খুঁজে নেয়, কিছু লিখতে হয় না।")}</p>
       <div class="actions">
         {buy("btn-main", icon("download") + t("Download free trial", "ফ্রি ট্রায়াল ডাউনলোড"), "palmcursor-download.html")}
         <a class="btn btn-line" href="#pricing">{icon("tag")}{t("Order now", "এখনই অর্ডার করুন")}</a>
@@ -885,7 +893,7 @@ def palmcursor():
     {head("Set up", "সেটআপ", t("From your hand to your PC", "আপনার হাত থেকে PC-তে"), t("Your phone and your PC talk over your own Wi-Fi. No cloud, no account.", "ফোন আর PC কথা বলে আপনার নিজের Wi-Fi-তে। ক্লাউড বা অ্যাকাউন্ট লাগে না।"))}
     {LINK_ART}
     {steps(setup)}
-    <p class="needs reveal">{t("You need: a Windows 10 or 11 PC, an Android phone with Chrome, and both on the same Wi-Fi. <a href=\"palmcursor-quick-start.html\">Read the Quick Start guide</a> for every step, with pictures.", "লাগবে: Windows 10/11 PC, Chrome-সহ Android ফোন, এবং দুটোই একই Wi-Fi-তে। ছবিসহ প্রতিটি ধাপ <a href=\"palmcursor-quick-start.html\">দ্রুত গাইডে</a> দেখুন।")}</p>
+    <p class="needs reveal">{t("You need: a Windows 10 or 11 PC, a phone with Android 8 or newer, and both on the same Wi-Fi. <a href=\"palmcursor-quick-start.html\">Read the Quick Start guide</a> for every step, with pictures.", "লাগবে: Windows 10/11 PC, Android 8 বা নতুন ফোন, এবং দুটোই একই Wi-Fi-তে। ছবিসহ প্রতিটি ধাপ <a href=\"palmcursor-quick-start.html\">দ্রুত গাইডে</a> দেখুন।")}</p>
   </div>
 </section>
 
@@ -984,10 +992,11 @@ def doc_page(title, intro, inner):
 
 
 def palmcursor_download():
-    __P0__ = f"""{t("PalmCursor is for Windows 10 and 11. Download the installer on your Windows PC (it is not for your phone). Your phone only needs the Chrome browser, and both must be on the same Wi-Fi.", "PalmCursor Windows 10 ও 11-এর জন্য। ইনস্টলারটি আপনার Windows PC-তে ডাউনলোড করুন (ফোনের জন্য নয়)। ফোনে শুধু Chrome ব্রাউজার লাগে, আর দুটোই একই Wi-Fi-তে থাকতে হবে।")}"""
-    __P1__ = f"""{t("Run the file, accept the terms and press Install. The free trial lasts one day on each PC. Screen view, clipboard and power are locked during the trial.", "ফাইলটি চালান, শর্তাবলি মেনে Install চাপুন। প্রতিটি PC-তে ফ্রি ট্রায়াল এক দিনের। ট্রায়ালে স্ক্রিন, ক্লিপবোর্ড ও পাওয়ার বন্ধ থাকে।")}"""
-    __P2__ = f"""{t("Windows may say “Windows protected your PC”, and Chrome on the phone may say “Your connection is not private”. Both are normal. We have not bought a paid certificate yet, and your own PC makes the phone connection’s certificate. Choose More info, then Run anyway on the PC, and Advanced, then Proceed on the phone. The <a href=\"palmcursor-quick-start.html#install\">Quick Start guide</a> shows both with pictures. Only use the installer from this page or from us.", "Windows “protected your PC” এবং ফোনের Chrome “Your connection is not private” দেখাতে পারে। দুটোই স্বাভাবিক। আমরা এখনো পেইড সার্টিফিকেট কিনিনি, আর ফোনের সংযোগের সার্টিফিকেট আপনার PC নিজেই বানায়। PC-তে More info → Run anyway এবং ফোনে Advanced → Proceed চাপুন। <a href=\"palmcursor-quick-start.html#install\">Quick Start গাইডে</a> ছবিসহ দেখানো আছে। ইনস্টলার শুধু এই পেজ বা আমাদের থেকে নিন।")}"""
+    __P0__ = f"""{t("PalmCursor is for Windows 10 and 11. Open this page on your Windows PC and download the installer there. The phone gets its own small app in step 3.", "PalmCursor Windows 10 ও 11-এর জন্য। পেজটি আপনার Windows PC-তে খুলে সেখানেই ইনস্টলার ডাউনলোড করুন। ফোনের ছোট অ্যাপটি আলাদা, ধাপ ৩-এ।")}"""
+    __P1__ = f"""{t("Run the file and press Accept and install. PalmCursor opens by itself. The free trial lasts one day on each PC. Screen view, clipboard and power are locked during the trial.", "ফাইলটি চালান আর Accept and install চাপুন। PalmCursor নিজেই খুলবে। প্রতিটি PC-তে ফ্রি ট্রায়াল এক দিনের। ট্রায়ালে স্ক্রিন, ক্লিপবোর্ড ও পাওয়ার বন্ধ থাকে।")}"""
+    __P2__ = f"""{t("Windows may say “Windows protected your PC”. It says this about programs from small publishers, and we have not bought a paid certificate yet. Choose More info, then Run anyway. The <a href=\"palmcursor-quick-start.html#install\">Quick Start guide</a> shows it with a picture. Only use the installer from this page or from us.", "Windows “protected your PC” দেখাতে পারে। ছোট প্রকাশকের প্রোগ্রামে Windows এমন বলে, আর আমরা এখনো পেইড সার্টিফিকেট কিনিনি। More info → Run anyway চাপুন। <a href=\"palmcursor-quick-start.html#install\">Quick Start গাইডে</a> ছবিসহ দেখানো আছে। ইনস্টলার শুধু এই পেজ বা আমাদের থেকে নিন।")}"""
     __P3__ = f"""{t('By installing PalmCursor you accept its <a href="palmcursor-terms.html">licence terms</a>.', 'PalmCursor ইনস্টল করলে এর <a href="palmcursor-terms.html">লাইসেন্স শর্তাবলি</a> মানতে হবে।')}"""
+    __PA__ = f"""{t("PalmCursor shows a code on the PC. Scan it with your phone’s camera and install the app. Open the app, tap your PC, and press Allow on the PC. The phone and the PC must be on the same Wi-Fi.", "PC-তে PalmCursor একটি কোড দেখায়। ফোনের ক্যামেরা দিয়ে স্ক্যান করে অ্যাপটি ইনস্টল করুন। অ্যাপ খুলে আপনার PC-তে চাপ দিন, তারপর PC-তে Allow চাপুন। ফোন আর PC একই Wi-Fi-তে থাকতে হবে।")}"""
     __P4__ = f"""{t("Copy the Device ID from PalmCursor’s Licence page, open the order page, fill in the form and pay by bKash or Nagad (Send Money). You get an order code. After we check your payment, your key appears on your order page.", "PalmCursor-এর Licence পেজ থেকে Device ID কপি করুন, অর্ডার পেজে ফর্ম পূরণ করে bKash বা Nagad-এ (Send Money) পেমেন্ট করুন। একটি অর্ডার কোড পাবেন। পেমেন্ট যাচাই হলে আপনার কী অর্ডার পেজে দেখা যাবে।")}"""
     __P5__ = f"""{t("Copy the whole key, paste it into PalmCursor’s Licence page and press Activate. Save your licence number: you need it to renew or to move to a new PC.", "পুরো কী কপি করে PalmCursor-এর Licence পেজে বসিয়ে Activate চাপুন। লাইসেন্স নম্বর লিখে রাখুন: রিনিউ বা নতুন PC-র সময় লাগবে।")}"""
     __P6__ = f"""{t("Use the same order page. Choose Renewal to add time, or New PC to move your licence (free, same end date). Enter your licence number and Device ID.", "একই অর্ডার পেজ ব্যবহার করুন। সময় বাড়াতে Renewal, PC বদলালে New PC (টাকা লাগে না, মেয়াদ একই)। লাইসেন্স নম্বর ও Device ID দিন।")}"""
@@ -1003,7 +1012,7 @@ def palmcursor_download():
       <p class="lead">{t("Download it, try it free for a day, and order a licence when you are happy.", "ডাউনলোড করে এক দিন ফ্রি চালান, পছন্দ হলে লাইসেন্স অর্ডার করুন।")}</p>
       <ul class="dl-needs">
         <li>{icon("screen")}{t("Windows 10 and 11", "Windows 10 ও 11")}</li>
-        <li>{icon("phone")}{t("Android phone with Chrome", "Chrome-সহ Android ফোন")}</li>
+        <li>{icon("phone")}{t("Android 8 or newer", "Android 8 বা নতুন")}</li>
         <li>{icon("wifi")}{t("Same Wi-Fi", "একই Wi-Fi")}</li>
         <li>{icon("gift")}{t("Free for one day", "এক দিন ফ্রি")}</li>
       </ul>
@@ -1021,7 +1030,7 @@ def palmcursor_download():
     <div class="actions">
       <a class="btn btn-main" href="{go("installer")}" data-need="installer" rel="noopener">{icon("download")}{t("Download the installer", "ইনস্টলার ডাউনলোড")}</a>
       <a class="btn btn-main" href="{MESSAGE}" data-without="installer" rel="noopener">{icon("chat")}{t("Ask us for the download link", "ডাউনলোড লিংক চান")}</a>
-      <a class="btn btn-line" href="palmcursor-quick-start.html">{icon("book")}{t("Read the Quick Start guide", "দ্রুত গাইড পড়ুন")}</a>
+      <a class="btn btn-line" href="palmcursor-app.html">{icon("phone")}{t("Get the phone app", "ফোনের অ্যাপ নিন")}</a>
     </div>
     <p class="small" data-need="installer">{t("The download starts by itself. If it does not,", "ডাউনলোড নিজে থেকে শুরু হয়। না হলে")} <a href="{go("installer-page")}" rel="noopener">{t("open the download page", "ডাউনলোড পেজ খুলুন")}</a>.</p>
     </div>
@@ -1038,15 +1047,21 @@ def palmcursor_download():
       <li class="dl-step reveal"><span class="dl-n">2</span><div class="dl-card">
         <h2>{t("Install and try it for one day", "ইনস্টল করে এক দিন চালান")}</h2>
         <p>__INSTALL__</p>
-        <div class="dl-note">{icon("shield")}<div><b>{t("If Windows or Chrome shows a warning", "Windows বা Chrome সতর্কতা দেখালে")}</b><p>__WARN__</p></div></div>
+        <div class="dl-note">{icon("shield")}<div><b>{t("If Windows shows a warning", "Windows সতর্কতা দেখালে")}</b><p>__WARN__</p></div></div>
         <p>__TERMS__</p>
       </div></li>
       <li class="dl-step reveal"><span class="dl-n">3</span><div class="dl-card">
+        <h2>{t("Connect your phone", "ফোন যুক্ত করুন")}</h2>
+        <p>__APP__</p>
+        <div class="actions"><a class="btn btn-line" href="palmcursor-app.html">{icon("phone")}{t("Get the phone app", "ফোনের অ্যাপ নিন")}</a>
+          <a class="btn btn-line" href="palmcursor-quick-start.html">{icon("book")}{t("Read the Quick Start guide", "দ্রুত গাইড পড়ুন")}</a></div>
+      </div></li>
+      <li class="dl-step reveal"><span class="dl-n">4</span><div class="dl-card">
         <h2>{t("Order a licence", "লাইসেন্স অর্ডার করুন")}</h2>
         <p>__ORDER__</p>
         <div class="actions"><a class="btn btn-main" href="{ORDER}" rel="noopener">{icon("tag")}{t("Order PalmCursor", "PalmCursor অর্ডার করুন")}</a></div>
       </div></li>
-      <li class="dl-step reveal"><span class="dl-n">4</span><div class="dl-card">
+      <li class="dl-step reveal"><span class="dl-n">5</span><div class="dl-card">
         <h2>{t("Paste the key", "কী বসান")}</h2>
         <p>__KEY__</p>
       </div></li>
@@ -1067,7 +1082,7 @@ def palmcursor_download():
     </aside>
   </div>
 </section>"""
-    for key, text in (("__DL__", __P0__), ("__INSTALL__", __P1__), ("__WARN__", __P2__), ("__TERMS__", __P3__), ("__ORDER__", __P4__), ("__KEY__", __P5__), ("__RENEW__", __P6__), ("__HELP__", __P7__)):
+    for key, text in (("__DL__", __P0__), ("__INSTALL__", __P1__), ("__WARN__", __P2__), ("__TERMS__", __P3__), ("__APP__", __PA__), ("__ORDER__", __P4__), ("__KEY__", __P5__), ("__RENEW__", __P6__), ("__HELP__", __P7__)):
         body = body.replace(key, text)
     return page("products/palmcursor-download.html", "Download PalmCursor free trial · Phoenix Softworks",
                 "Download PalmCursor for Windows 10 and 11, try it free for a day, then order a licence online.", body, "products")
@@ -1133,23 +1148,62 @@ CHROME_ART = """<div class="qs-art" role="img" aria-label="Chrome on the phone s
 </div>""".replace("__TRI__", TRIANGLE)
 
 
+def app_shot(name, alt):
+    """The app's own screen, in the language the visitor reads."""
+    return (f'<div class="phone"><img class="qs-en" src="assets/palmcursor/{name}.png" alt="{alt}" width="780" height="1560" loading="lazy">'
+            f'<img class="qs-bn" src="assets/palmcursor/{name}-bn.png" alt="{alt}" width="780" height="1560" loading="lazy"></div>')
+
+
+def pc_box(name, alt):
+    return (f'<div class="pc-box"><img class="qs-en" src="assets/palmcursor/{name}.png" alt="{alt}" width="405" height="304" loading="lazy">'
+            f'<img class="qs-bn" src="assets/palmcursor/{name}-bn.png" alt="{alt}" width="405" height="304" loading="lazy"></div>')
+
+
+CONNECT_SHOTS = f"""<div class="qs-three">
+    {figure(app_shot("app-found", "The app shows the PC it found"), ("Phone: tap your PC", "ফোন: আপনার PC-তে চাপ দিন"))}
+    {figure(app_shot("app-allow", "The app shows a number and says: press Allow on the PC"), ("Phone: a number appears", "ফোন: একটি নম্বর আসে"))}
+    {figure(pc_box("pc-allow", "The PC asks: a phone wants to control this PC, with the same number and an Allow button"), ("PC: the same number? Press Allow", "PC: একই নম্বর? Allow চাপুন"))}
+  </div>"""
+
+APP_ART = """<div class="qs-art" role="img" aria-label="The phone's three questions. Press Settings (1), switch on Allow from this source (2), then press Install (3).">
+  <div class="qs-ph dim" aria-hidden="true"><div class="pg"><div class="ask"><b>Chrome</b>
+    <p>For your security, your phone currently isn&rsquo;t allowed to install unknown apps from this source. You can change this in Settings.</p>
+    <div class="row"><span>Cancel</span> <span class="qs-hl">Settings</span> <span class="qs-badge">1</span></div></div></div></div>
+  <span class="qs-next" aria-hidden="true">__ARROW__</span>
+  <div class="qs-ph" aria-hidden="true"><div class="pg"><div class="h">Install unknown apps</div><p><b>Chrome</b></p>
+    <div class="sw qs-hl"><span>Allow from this source</span><i></i></div><p class="nb"><span class="qs-badge">2</span></p>
+    <p class="fine">Your phone and personal data are more vulnerable to attack by unknown apps&hellip;</p></div></div>
+  <span class="qs-next" aria-hidden="true">__ARROW__</span>
+  <div class="qs-ph dim" aria-hidden="true"><div class="pg"><div class="ask"><b><img src="assets/palmcursor/mark.svg" alt="" width="22" height="22">PalmCursor</b>
+    <p>Do you want to install this app?</p>
+    <div class="row"><span>Cancel</span> <span class="qs-hl">Install</span> <span class="qs-badge">3</span></div></div></div></div>
+</div>"""
+
+
 def quick_start():
     arrow = icon("arrow", "i")
     cap_art = ("A drawing: your screen may look a little different.", "ছবিটি একটি নমুনা: আপনার স্ক্রিন একটু আলাদা দেখাতে পারে।")
     needs = (("screen", bi("A Windows 10 or 11 PC", "Windows 10 বা 11 PC"), bi("Where you install PalmCursor.", "যেখানে PalmCursor ইনস্টল করবেন।")),
-             ("phone", bi("An Android phone with Chrome", "Chrome-সহ Android ফোন"), bi("Nothing to install on the phone.", "ফোনে কিছু ইনস্টল করতে হয় না।")),
-             ("wifi", bi("The same Wi-Fi", "একই Wi-Fi"), bi("Internet is not needed.", "ইন্টারনেট লাগে না।")))
+             ("phone", bi("An Android phone", "Android ফোন"), bi("Android 8 or newer. The app is very small.", "Android 8 বা নতুন। অ্যাপটি খুবই ছোট।")),
+             ("wifi", bi("The same Wi-Fi", "একই Wi-Fi"), bi("Internet is needed only for the download.", "ইন্টারনেট শুধু ডাউনলোডের সময় লাগে।")))
     toc = (("install", "Install", "ইনস্টল"), ("connect", "Connect", "যুক্ত করা"), ("buy", "Trial and buying", "ট্রায়াল ও কেনা"),
            ("use", "Using it", "ব্যবহার"), ("help", "Problems", "সমস্যা"))
     faq = (
-        (("The phone cannot open the address", "ফোনে ঠিকানা খোলে না"),
-         ("Same Wi-Fi? Not mobile data or a guest network? Does Home say <b>Running</b>? Did you type it in Chrome's address bar, not in Google search?",
-          "দুটোই একই Wi-Fi-তে? মোবাইল ডাটা বা গেস্ট Wi-Fi নয় তো? PC-র Home পেজে <b>Running</b> লেখা আছে? ঠিকানাটি Chrome-এর ঠিকানার ঘরে লিখেছেন, Google সার্চে নয়?")),
-        (("It worked yesterday, not today", "কাল চলেছিল, আজ চলছে না"),
-         ("The PC's address may have changed. Use the new Address from the Home page.", "PC-র ঠিকানা বদলে যেতে পারে। Home পেজের নতুন Address-টি লিখুন।")),
-        (("&ldquo;Wrong PIN&rdquo;", "PIN ভুল বলছে"),
-         ("The PIN changes after each approval: read it again from Home. After five wrong tries, no new phone can be added for 15 minutes.",
-          "প্রতিবার অনুমোদনের পর PIN বদলায়। PC-র Home পেজ থেকে আবার দেখুন। ৫ বার ভুল হলে ১৫ মিনিট নতুন ফোন যুক্ত হবে না।")),
+        (("The app does not find the PC", "অ্যাপ PC খুঁজে পায় না"),
+         ("Is PalmCursor open on the PC, and does its Home page say <b>Running</b>? Are the phone and the PC on the same Wi-Fi, not mobile data or a guest network? Is a VPN on in the phone? There is <a href=\"palmcursor-app.html#help\">more help on the phone app page</a>.",
+          "PC-তে PalmCursor খোলা আছে? Home পেজে <b>Running</b> লেখা আছে? ফোন আর PC একই Wi-Fi-তে, মোবাইল ডাটা বা গেস্ট Wi-Fi নয় তো? ফোনে VPN চালু নেই তো? <a href=\"palmcursor-app.html#help\">ফোনের অ্যাপের পেজে আরও সাহায্য</a> আছে।")),
+        (("&ldquo;Update PalmCursor on the PC&rdquo;", "&ldquo;Update PalmCursor on the PC&rdquo; বলছে"),
+         ("The app needs version 2 on the PC. Download the new installer and run it: it installs over the old one, and your licence and settings stay.",
+          "অ্যাপের জন্য PC-তে ভার্সন ২ লাগে। নতুন ইনস্টলারটি নামিয়ে চালান: পুরনোটির উপরেই ইনস্টল হবে, লাইসেন্স ও সেটিং থেকে যাবে।")),
+        (("The PC has no room for another phone", "PC-তে আর ফোনের জায়গা নেই"),
+         ("PalmCursor allows two phones at first. On the PC, open <b>Phones</b> and remove an old one, or allow more in <b>Settings</b>.",
+          "শুরুতে দুটি ফোন যুক্ত করা যায়। PC-তে <b>Phones</b> খুলে পুরনো একটি মুছে দিন, অথবা <b>Settings</b>-এ সংখ্যা বাড়ান।")),
+        (("The phone's browser cannot open the page", "ফোনের ব্রাউজারে পেজ খোলে না"),
+         ("The PC's address may have changed. Scan the code under <b>Phone browser</b> again. The app does not have this problem: it finds the PC at its new address.",
+          "PC-র ঠিকানা বদলে যেতে পারে। <b>Phone browser</b>-এর নিচের কোডটি আবার স্ক্যান করুন। অ্যাপে এই ঝামেলা নেই: নতুন ঠিকানাতেও PC খুঁজে নেয়।")),
+        (("&ldquo;Wrong PIN&rdquo; in the browser", "ব্রাউজারে PIN ভুল বলছে"),
+         ("The PIN changes after each approval: read it again on the PC, or press <b>Allow</b> there and use no PIN. After five wrong tries, no new phone can use a PIN for 15 minutes.",
+          "প্রতিবার অনুমোদনের পর PIN বদলায়: PC থেকে আবার দেখুন, অথবা PC-তে <b>Allow</b> চাপুন, PIN লাগবে না। ৫ বার ভুল হলে ১৫ মিনিট PIN দিয়ে নতুন ফোন যুক্ত হবে না।")),
         (("No screen, clipboard or power buttons", "স্ক্রিন, ক্লিপবোর্ড বা পাওয়ার বাটন নেই"),
          ("They are off during the trial. They start once a licence key is entered.", "ট্রায়ালে এগুলো বন্ধ থাকে। লাইসেন্স কী বসালে চালু হবে।")),
         (("The key is not accepted", "কী গ্রহণ হচ্ছে না"),
@@ -1170,7 +1224,7 @@ def quick_start():
 <section class="read-hero"><span class="glow g1"></span><div class="wrap">
   {crumbs((t("Home", "হোম"), "index.html"), (t("Products", "প্রোডাক্ট"), "products.html"), ("PalmCursor", "palmcursor.html"), ("Quick Start", None))}
   <h1>{bi("PalmCursor Quick Start", "PalmCursor দ্রুত শুরু")}</h1>
-  <p class="lead">{bi("Install PalmCursor, connect your phone and start, in about five minutes.", "PalmCursor ইনস্টল করুন, ফোন যুক্ত করুন আর প্রায় পাঁচ মিনিটেই শুরু করুন।")}</p>
+  <p class="lead">{bi("Install PalmCursor, connect your phone and start, in about three minutes.", "PalmCursor ইনস্টল করুন, ফোন যুক্ত করুন আর প্রায় তিন মিনিটেই শুরু করুন।")}</p>
 </div></section>
 
 <div class="qs-bar"><div class="wrap">
@@ -1186,11 +1240,11 @@ def quick_start():
   {qs_heading(1, ("Install on your PC", "PC-তে ইনস্টল করুন"))}
   <div class="qs-grid">
     <div>
-      {qs_steps([("Double-click the downloaded <b>PalmCursor-Setup</b> file.", "ডাউনলোড করা <b>PalmCursor-Setup</b> ফাইলটিতে ডাবল-ক্লিক করুন।"),
+      {qs_steps([("On the PC, open the <a href=\"palmcursor-download.html\">download page</a> and download PalmCursor. Double-click the <b>PalmCursor-Setup</b> file.", "PC-তে <a href=\"palmcursor-download.html\">ডাউনলোড পেজ</a> খুলে PalmCursor ডাউনলোড করুন। <b>PalmCursor-Setup</b> ফাইলটিতে ডাবল-ক্লিক করুন।"),
                  ("Windows may show a blue warning, &ldquo;Windows protected your PC&rdquo;. Do not worry. Press <b>More info</b>, then <b>Run anyway</b>. Press <b>Yes</b> if it asks for administrator permission.",
                   "Windows একটি নীল সতর্কতা দেখাতে পারে: <b>&ldquo;Windows protected your PC&rdquo;</b>। ঘাবড়াবেন না। প্রথমে <b>More info</b> চাপুন, তারপর <b>Run anyway</b>। অ্যাডমিন অনুমতি চাইলে <b>Yes</b> দিন।")])}
-      {qs_steps([("Read the Terms &amp; Conditions, switch on &ldquo;I have read and accept&rdquo;, press <b>Install PalmCursor</b>, then <b>Launch PalmCursor</b>.",
-                  "<b>Terms &amp; Conditions</b> পড়ে সুইচটি অন করুন, <b>Install PalmCursor</b> চাপুন। শেষ হলে <b>Launch PalmCursor</b> চাপুন।")], 3)}
+      {qs_steps([("Press <b>Accept and install</b>. (Installing means that you accept the Terms &amp; Conditions; <b>Read them</b> shows them.) PalmCursor opens by itself when it is ready.",
+                  "<b>Accept and install</b> চাপুন। (ইনস্টল করা মানে আপনি Terms &amp; Conditions মেনে নিচ্ছেন; <b>Read them</b> চাপলে সেগুলো দেখা যায়।) শেষ হলে PalmCursor নিজেই খুলবে।")], 3)}
     </div>
     {figure(window_shot("qs-install", "The PalmCursor install window"), ("The install window", "ইনস্টল উইন্ডো"))}
   </div>
@@ -1204,28 +1258,38 @@ def quick_start():
   {qs_heading(2, ("Connect your phone", "ফোন যুক্ত করুন"))}
   <div class="qs-grid">
     <div>
-      {qs_steps([("Put the phone and the PC on the <b>same Wi-Fi</b> (not mobile data, not a guest network). Open PalmCursor's <b>Home</b> page on the PC: it shows the <b>Address</b> and the <b>PIN</b>. Press the eye to see the PIN.",
-                  "ফোন ও PC <b>একই Wi-Fi</b>-তে রাখুন (মোবাইল ডাটা বা গেস্ট Wi-Fi নয়)। PC-তে PalmCursor-এর <b>Home</b> পেজ খুলুন। সেখানে <b>Address</b> আর <b>PIN</b> আছে। PIN দেখতে চোখের চিহ্ন চাপুন।"),
-                 ("In the phone's <b>Chrome</b>, type the Address exactly into the address bar, for example <code>https://192.168.0.105:8765</code> (the address bar, not Google search).",
-                  "ফোনের <b>Chrome</b>-এর ঠিকানার ঘরে Address-টি অবিকল লিখুন, যেমন <code>https://192.168.0.105:8765</code>। (Google সার্চে নয়, ঠিকানার ঘরে।)"),
-                 ("The first time, Chrome warns &ldquo;Your connection is not private&rdquo;. Tap <b>Advanced</b>, then tap <b>Proceed to &hellip; (unsafe)</b> at the bottom. Go on only if the address is your own PC's.",
-                  "প্রথমবার Chrome সতর্ক করবে: <b>&ldquo;Your connection is not private&rdquo;</b>। <b>Advanced</b> চাপুন, তারপর নিচে <b>Proceed to &hellip; (unsafe)</b> চাপুন। ঠিকানাটি আপনার নিজের PC-র হলে এগোন।")])}
+      {qs_steps([("Put the phone and the PC on the <b>same Wi-Fi</b> (not mobile data, not a guest network). The PC may also use a cable to the same router.",
+                  "ফোন ও PC <b>একই Wi-Fi</b>-তে রাখুন (মোবাইল ডাটা বা গেস্ট Wi-Fi নয়)। PC একই রাউটারে তার দিয়েও যুক্ত থাকতে পারে।"),
+                 ("PalmCursor's <b>Home</b> page on the PC shows a square code. Scan it with your phone's camera, open the link and install the app. The <a href=\"palmcursor-app.html#install\">phone app page</a> shows the phone's questions with pictures.",
+                  "PC-তে PalmCursor-এর <b>Home</b> পেজে একটি চৌকো কোড আছে। ফোনের ক্যামেরা দিয়ে স্ক্যান করুন, লিংকটি খুলে অ্যাপ ইনস্টল করুন। ফোন কী কী জিজ্ঞেস করে, তা <a href=\"palmcursor-app.html#install\">ফোনের অ্যাপের পেজে</a> ছবিসহ আছে।"),
+                 ("Open the app. Your PC appears by itself: <b>tap its name</b>.", "অ্যাপটি খুলুন। আপনার PC নিজেই চলে আসবে: <b>নামটিতে চাপ দিন</b>।"),
+                 ("The phone and the PC show the <b>same number</b>. Press <b>Allow</b> on the PC. The touchpad opens: move a finger and the PC pointer moves.",
+                  "ফোনে আর PC-তে <b>একই নম্বর</b> দেখাবে। PC-তে <b>Allow</b> চাপুন। টাচপ্যাড খুলবে: আঙুল সরালেই PC-র পয়েন্টার চলবে।")])}
     </div>
-    {figure(window_shot("qs-home", "PalmCursor's Home page showing the Address and the PIN"), ("The Home page: Address and PIN (made-up numbers)", "Home পেজ: Address ও PIN (নমুনা সংখ্যা)"))}
+    {figure(window_shot("qs-home", "PalmCursor's Home page with the code to scan"), ("The Home page on the PC, with the code", "PC-র Home পেজ, কোডসহ"))}
   </div>
-  {figure(CHROME_ART.replace("__ARROW__", arrow), ("A drawing: your phone may look a little different.", "ছবিটি একটি নমুনা: আপনার ফোনে একটু আলাদা দেখাতে পারে।"))}
+  {CONNECT_SHOTS}
+  {callout(("Only once", "একবারই"),
+           ("The PC remembers this phone. Next time you open the app, the touchpad opens by itself, even when the PC has a new address. If the PC ever asks and you are not connecting a phone, press <b>Don't allow</b>. <b>Use PalmCursor only on a Wi-Fi you trust, never on public Wi-Fi.</b>",
+            "PC এই ফোনটি মনে রাখে। এরপর অ্যাপ খুললেই টাচপ্যাড আসবে, PC-র ঠিকানা বদলালেও। আপনি ফোন যুক্ত করছেন না, অথচ PC জিজ্ঞেস করছে? <b>Don't allow</b> চাপুন। <b>শুধু নিজের বিশ্বস্ত Wi-Fi-তে ব্যবহার করুন, পাবলিক Wi-Fi-তে নয়।</b>"))}
+  <h3 class="qs-sub" id="browser">{bi("Without the app: in the phone's browser", "অ্যাপ ছাড়া: ফোনের ব্রাউজারে")}</h3>
   <div class="qs-grid">
     <div>
-      {qs_steps([("Type the PIN and tap <b>Connect</b>. The touchpad opens: move a finger and the PC pointer moves. A PIN approves <b>one phone</b>, then it changes. An approved phone does not need it again.",
-                  "PIN লিখে <b>Connect</b> চাপুন। ফোনে টাচপ্যাড খুলবে: আঙুল সরালেই PC-র পয়েন্টার চলবে। PIN <b>একটি ফোনকেই</b> অনুমোদন করে, তারপর বদলে যায়। অনুমোদিত ফোনকে আর PIN দিতে হয় না।"),
+      {qs_steps([("On the PC's <b>Home</b> page choose <b>Phone browser</b>. Scan the code, or type the address into Chrome's address bar, for example <code>https://192.168.0.105:8765</code>.",
+                  "PC-র <b>Home</b> পেজে <b>Phone browser</b> বেছে নিন। কোডটি স্ক্যান করুন, অথবা Chrome-এর ঠিকানার ঘরে ঠিকানাটি লিখুন, যেমন <code>https://192.168.0.105:8765</code>।"),
+                 ("The first time, Chrome warns &ldquo;Your connection is not private&rdquo;. Tap <b>Advanced</b>, then tap <b>Proceed to &hellip; (unsafe)</b> at the bottom. Go on only if the address is your own PC's.",
+                  "প্রথমবার Chrome সতর্ক করবে: <b>&ldquo;Your connection is not private&rdquo;</b>। <b>Advanced</b> চাপুন, তারপর নিচে <b>Proceed to &hellip; (unsafe)</b> চাপুন। ঠিকানাটি আপনার নিজের PC-র হলে এগোন।"),
+                 ("The page shows a number. Press <b>Allow</b> on the PC if it shows the same one. Or tap <b>Use the PIN instead</b> and type the PIN from the Home page (press the eye there to see it).",
+                  "পেজে একটি নম্বর দেখাবে। PC-তে একই নম্বর দেখালে <b>Allow</b> চাপুন। অথবা <b>Use the PIN instead</b> চেপে Home পেজের PIN লিখুন (দেখতে চোখের চিহ্ন চাপুন)।"),
                  ("Optional: in Chrome choose <b>&#8942; &rarr; Add to Home screen</b> for an icon. Tap <b>&#9974;</b> at the top for full screen.",
-                  "ইচ্ছা হলে Chrome-এ <b>&#8942; &rarr; Add to Home screen</b> দিন: হোম স্ক্রিনে PalmCursor আইকন হবে। উপরের <b>&#9974;</b> চাপলে ফুল স্ক্রিন।")], 4)}
+                  "ইচ্ছা হলে Chrome-এ <b>&#8942; &rarr; Add to Home screen</b> দিন: হোম স্ক্রিনে PalmCursor আইকন হবে। উপরের <b>&#9974;</b> চাপলে ফুল স্ক্রিন।")])}
     </div>
-    {figure(phone_shot("qs-pin", "The PIN screen on the phone"), ("Type the PIN, then tap Connect", "PIN লিখে Connect চাপুন"))}
+    {figure(window_shot("qs-browser", "PalmCursor's Home page showing the address, the PIN and a code to scan"), ("Home, Phone browser: the code, the address and the PIN (made-up numbers)", "Home, Phone browser: কোড, ঠিকানা ও PIN (নমুনা সংখ্যা)"))}
   </div>
+  {figure(CHROME_ART.replace("__ARROW__", arrow), ("A drawing: your phone may look a little different.", "ছবিটি একটি নমুনা: আপনার ফোনে একটু আলাদা দেখাতে পারে।"))}
   {callout(("Why does Chrome warn?", "Chrome কেন সতর্ক করে?"),
-           ("Your own PC makes the &ldquo;lock&rdquo; (certificate) for the phone connection. Chrome has not seen it before, so it warns. The connection is still encrypted and stays inside your home Wi-Fi, not on the internet. If the warning comes again, do the same: <b>Advanced &rarr; Proceed</b>. <b>Use it only on a Wi-Fi you trust, never on public Wi-Fi.</b>",
-            "আপনার PC নিজেই ফোনের সংযোগের &ldquo;তালা&rdquo; (সার্টিফিকেট) বানায়। Chrome সেটি আগে দেখেনি, তাই সতর্ক করে। সংযোগ তবুও এনক্রিপ্টেড এবং শুধু আপনার বাড়ির Wi-Fi-র ভেতরে থাকে, ইন্টারনেটে যায় না। সতর্কতা আবার এলে একইভাবে <b>Advanced &rarr; Proceed</b> চাপুন। <b>শুধু নিজের বিশ্বস্ত Wi-Fi-তে ব্যবহার করুন, পাবলিক Wi-Fi-তে নয়।</b>"), "warn")}
+           ("Your own PC makes the &ldquo;lock&rdquo; (certificate) for the phone connection. Chrome has not seen it before, so it warns. The connection is still encrypted and stays inside your home Wi-Fi, not on the internet. If the warning comes again, do the same: <b>Advanced &rarr; Proceed</b>. The app checks your PC's certificate by itself and never shows this warning.",
+            "আপনার PC নিজেই ফোনের সংযোগের &ldquo;তালা&rdquo; (সার্টিফিকেট) বানায়। Chrome সেটি আগে দেখেনি, তাই সতর্ক করে। সংযোগ তবুও এনক্রিপ্টেড এবং শুধু আপনার বাড়ির Wi-Fi-র ভেতরে থাকে, ইন্টারনেটে যায় না। সতর্কতা আবার এলে একইভাবে <b>Advanced &rarr; Proceed</b> চাপুন। অ্যাপটি আপনার PC-র সার্টিফিকেট নিজেই মিলিয়ে নেয়, তাই এই সতর্কতা দেখায় না।"), "warn")}
 </div></section>
 
 <section class="qs-sec" id="buy"><div class="wrap qs">
@@ -1243,8 +1307,8 @@ def quick_start():
                   "পেজে দেখানো bKash বা Nagad নম্বরে <b>Send Money</b> করুন (Payment বা Cash Out নয়)। তারপর পেজে <b>Transaction ID</b> লিখুন।"),
                  ("You get an <b>order code</b>: keep it. We check the money in our own bKash or Nagad account and then approve. Open the page again with your order code to see your key.",
                   "একটি <b>অর্ডার কোড</b> পাবেন: সেটি রেখে দিন। আমরা আমাদের bKash বা Nagad-এ টাকা দেখে যাচাই করে কী দেব। অর্ডার কোড দিয়ে পেজটি আবার খুলে কী দেখে নিন।"),
-                 ("Copy the whole <b>key</b>, paste it into <b>Enter your licence key</b> on the Licence page and press <b>Activate</b>. Then tap <b>Connect</b> on the phone.",
-                  "পুরো <b>কী</b> কপি করে PalmCursor-এর <b>Licence</b> পেজে <b>Enter your licence key</b> ঘরে বসান, <b>Activate</b> চাপুন। ফোনে <b>Connect</b> চাপুন।")])}
+                 ("Copy the whole <b>key</b>, paste it into <b>Enter your licence key</b> on the Licence page and press <b>Activate</b>. Then open PalmCursor on the phone.",
+                  "পুরো <b>কী</b> কপি করে PalmCursor-এর <b>Licence</b> পেজে <b>Enter your licence key</b> ঘরে বসান, <b>Activate</b> চাপুন। তারপর ফোনে PalmCursor খুলুন।")])}
     </div>
     {figure('<div class="phone"><img src="assets/palmcursor/qs-order.png" alt="The order form on a phone" width="360" height="740" loading="lazy"></div>', ("The order form on a phone", "ফোনে অর্ডার ফর্ম"))}
   </div>
@@ -1260,7 +1324,7 @@ def quick_start():
   {qs_heading(4, ("Using it on your phone", "ফোনে ব্যবহার"))}
   <table class="qs-table"><tbody>{gesture_rows}</tbody></table>
   {callout(("Safety", "নিরাপত্তা"),
-           ("An approved phone can do everything you can at the PC, even on the lock screen. Approve only your own phone, keep it locked, and remove a lost phone on the PC's <b>Phones</b> page.",
+           ("A phone you allow can do everything you can at the PC, even on the lock screen. Allow only your own phone, keep it locked, and remove a lost phone on the PC's <b>Phones</b> page.",
             "অনুমোদিত ফোন PC-তে আপনার মতোই সব করতে পারে, লক স্ক্রিনেও। তাই শুধু নিজের ফোন অনুমোদন করুন, ফোন লক রাখুন, আর ফোন হারালে PC-র <b>Phones</b> পেজ থেকে সেটি মুছে দিন।"), "warn")}
 </div></section>
 
@@ -1274,7 +1338,116 @@ def quick_start():
 {cta(t("Ready to start?", "শুরু করতে প্রস্তুত?"), t("Download PalmCursor, try it free for a day, and order when you are happy.", "PalmCursor ডাউনলোড করে এক দিন ফ্রি চালান, পছন্দ হলে অর্ডার করুন।"))}
 """
     return page("products/palmcursor-quick-start.html", "PalmCursor Quick Start · Phoenix Softworks",
-                "Step by step, with pictures: install PalmCursor, connect your Android phone, try it free, order a licence and fix common problems. In English and Bangla.",
+                "Step by step, with pictures: install PalmCursor, connect your Android phone with the app, try it free, order a licence and fix common problems. In English and Bangla.",
+                body, "products")
+
+
+def palmcursor_app():
+    """The phone app: get it, install it, connect it. The code on the PC's Home page leads here (the Worker's /go/app)."""
+    file, number, size = phone_app()
+    arrow = icon("arrow", "i")
+    toc = (("install", "Install", "ইনস্টল"), ("connect", "Connect", "যুক্ত করা"), ("help", "PC not found", "PC না পেলে"), ("other", "Without the app", "অ্যাপ ছাড়া"))
+
+    def answers(items):
+        return '<div class="faq two">' + "".join(f'<details class="reveal"><summary>{bi(*q)}</summary><p>{bi(*a)}</p></details>' for q, a in items) + "</div>"
+
+    phones = answers((
+        (("The phone does not offer Settings", "ফোনে Settings বাটন আসে না"),
+         ("Open the phone's own Settings, search for <b>unknown apps</b> (on Realme: <b>installation sources</b>), choose Chrome and allow it. Then open the file from Chrome's <b>Downloads</b> list.",
+          "ফোনের Settings খুলে <b>unknown apps</b> (Realme-এ <b>installation sources</b>) লিখে সার্চ করুন, Chrome বেছে অনুমতি দিন। তারপর Chrome-এর <b>Downloads</b> থেকে ফাইলটি খুলুন।")),
+        (("A Samsung phone blocks the app", "Samsung ফোন অ্যাপটি আটকে দেয়"),
+         ("Samsung's <b>Auto Blocker</b> stops apps from outside the app stores. Open <b>Settings &rarr; Security and privacy &rarr; Auto Blocker</b> and switch it off, install PalmCursor, then switch it on again.",
+          "Samsung-এর <b>Auto Blocker</b> অ্যাপ স্টোরের বাইরের অ্যাপ আটকায়। <b>Settings &rarr; Security and privacy &rarr; Auto Blocker</b> খুলে বন্ধ করুন, PalmCursor ইনস্টল করুন, তারপর আবার চালু করে দিন।")),
+        (("Play Protect or the phone wants to scan it", "Play Protect বা ফোন স্ক্যান করতে চায়"),
+         ("Let it: tap <b>Scan app</b>. When it has finished, tap <b>Install</b>. Some phones add one more question of their own; choose to go on.",
+          "স্ক্যান করতে দিন: <b>Scan app</b> চাপুন। শেষ হলে <b>Install</b> চাপুন। কিছু ফোন নিজের আরও একটি প্রশ্ন করে; এগিয়ে যাওয়ার বাটনটি চাপুন।")),
+        (("How do I update the app?", "অ্যাপ আপডেট করব কীভাবে?"),
+         ("Download it here again and install it over the old one. Your PC stays in its list.", "এখান থেকে আবার নামিয়ে পুরনোটির উপরেই ইনস্টল করুন। তালিকায় আপনার PC থেকে যাবে।")),
+    ))
+    missing = answers((
+        (("Is PalmCursor open on the PC?", "PC-তে PalmCursor খোলা আছে?"),
+         ("Its <b>Home</b> page must say <b>Running</b>. If it says Stopped, press <b>Start server</b>.", "এর <b>Home</b> পেজে <b>Running</b> লেখা থাকতে হবে। Stopped লেখা থাকলে <b>Start server</b> চাপুন।")),
+        (("Are both on the same Wi-Fi?", "দুটোই একই Wi-Fi-তে?"),
+         ("Not mobile data, and not a guest Wi-Fi. The PC may also use a cable to the same router. No router? Switch on the phone's hotspot and connect the PC to it.",
+          "মোবাইল ডাটা নয়, গেস্ট Wi-Fi-ও নয়। PC একই রাউটারে তার দিয়েও যুক্ত থাকতে পারে। রাউটার নেই? ফোনের হটস্পট চালু করে PC-কে সেটিতে যুক্ত করুন।")),
+        (("Is a VPN on in the phone?", "ফোনে VPN চালু আছে?"),
+         ("It can hide the PC. Switch it off while you use PalmCursor.", "VPN থাকলে ফোন PC-কে নাও পেতে পারে। PalmCursor চালানোর সময় VPN বন্ধ রাখুন।")),
+        (("Does the PC have version 2?", "PC-তে ভার্সন ২ আছে?"),
+         ("The version is at the bottom left of its window. The app needs version 2. Run the <a href=\"palmcursor-download.html\">new installer</a>: it installs over the old one, and your licence stays.",
+          "ভার্সন লেখা থাকে উইন্ডোর নিচে বাঁ দিকে। অ্যাপের জন্য ভার্সন ২ লাগে। <a href=\"palmcursor-download.html\">নতুন ইনস্টলার</a> চালান: পুরনোটির উপরেই ইনস্টল হবে, লাইসেন্স থেকে যাবে।")),
+        (("Does an antivirus have its own firewall?", "অ্যান্টিভাইরাসের নিজের firewall আছে?"),
+         ("PalmCursor opens the Windows firewall by itself, but not the one of another security program. Allow PalmCursor there.",
+          "PalmCursor Windows-এর firewall নিজেই ঠিক করে নেয়, অন্য সিকিউরিটি প্রোগ্রামেরটা নয়। সেখানে PalmCursor-কে অনুমতি দিন।")),
+        (("Does the router keep devices apart?", "রাউটার কি ডিভাইসগুলোকে আলাদা রাখে?"),
+         ("Some routers do. The setting is called <b>AP isolation</b> or <b>client isolation</b>: switch it off, or ask your internet provider to.",
+          "কিছু রাউটার রাখে। সেটিংটির নাম <b>AP isolation</b> বা <b>client isolation</b>: বন্ধ করুন, অথবা ইন্টারনেট সংযোগদাতাকে বলুন।")),
+        (("Still nothing? Type the address", "তবুও না পেলে ঠিকানা লিখুন"),
+         ("In the app tap <b>Type the address</b>. The PC shows it on <b>Home</b> under <b>Phone browser</b>, for example 192.168.0.105.",
+          "অ্যাপে <b>ঠিকানা লিখুন</b> চাপুন। PC-র <b>Home</b> পেজে <b>Phone browser</b>-এর নিচে ঠিকানাটি আছে, যেমন 192.168.0.105।")),
+    ))
+    body = f"""
+<section class="read-hero app-hero"><span class="glow g1"></span><div class="wrap">
+  {crumbs((t("Home", "হোম"), "index.html"), (t("Products", "প্রোডাক্ট"), "products.html"), ("PalmCursor", "palmcursor.html"), (t("Phone app", "ফোনের অ্যাপ"), None))}
+  <div class="app-get">
+    <div>
+      <h1>{bi("PalmCursor for your Android phone", "আপনার Android ফোনের জন্য PalmCursor")}</h1>
+      <p class="lead">{bi("The app finds your PC by itself. No address to type, no PIN.", "অ্যাপটি নিজেই আপনার PC খুঁজে নেয়। ঠিকানা বা PIN লিখতে হয় না।")}</p>
+      <div class="actions not-inside"><a class="btn btn-main" href="{file}" download>{icon("download")}{bi("Download the app", "অ্যাপ ডাউনলোড করুন")}</a></div>
+      <div class="inside"><p>{bi("This page is open inside Messenger, Facebook or Instagram, and downloads do not work there. Open it in your phone's browser first.", "পেজটি Messenger, Facebook বা Instagram-এর ভেতরে খুলেছে, সেখানে ডাউনলোড কাজ করে না। আগে পেজটি ফোনের ব্রাউজারে খুলুন।")}</p>
+        <div class="actions"><a class="btn btn-main" href="palmcursor-app.html" data-outside>{icon("arrow")}{bi("Open in the browser", "ব্রাউজারে খুলুন")}</a></div>
+        <p class="small">{bi("Nothing happens? Tap the three dots at the top and choose to open it in Chrome or in your browser.", "কিছু হচ্ছে না? উপরের তিন ডট চেপে Chrome বা ব্রাউজারে খোলার অপশনটি নিন।")}</p></div>
+      <p class="small">{bi(f"Version {number}, only {size}. For Android 8 and newer.", f"ভার্সন {number}, মাত্র {size}। Android 8 বা নতুন ফোনের জন্য।")}</p>
+    </div>
+    <figure class="app-qr"><img src="assets/palmcursor/qr-app.svg" alt="A code that opens this page on your phone" width="180" height="180">
+      <figcaption>{bi("Reading this on a PC? Scan the code with your phone's camera.", "PC-তে পড়ছেন? ফোনের ক্যামেরা দিয়ে কোডটি স্ক্যান করুন।")}</figcaption></figure>
+  </div>
+</div></section>
+
+<div class="qs-bar"><div class="wrap">
+  <nav class="qs-toc" aria-label="On this page">{"".join(f'<a href="#{i}">{bi(a, b)}</a>' for i, a, b in toc)}</nav>
+  <div class="seg" role="group" aria-label="Language"><button type="button" data-qs="en" aria-pressed="true">English</button><button type="button" data-qs="bn" aria-pressed="false" lang="bn">বাংলা</button></div>
+</div></div>
+
+<section class="qs-sec" id="install"><div class="wrap qs">
+  {qs_heading(1, ("Install the app", "অ্যাপ ইনস্টল করুন"))}
+  {qs_steps([("Tap <b>Download the app</b> above. Chrome may say that the file might be harmful: it can say this about any app file. Tap <b>Download anyway</b>, then <b>Open</b>.",
+              "উপরের <b>অ্যাপ ডাউনলোড করুন</b> চাপুন। Chrome বলতে পারে ফাইলটি ক্ষতিকর হতে পারে (File might be harmful): যেকোনো অ্যাপ ফাইলেই এমন বলতে পারে। <b>Download anyway</b>, তারপর <b>Open</b> চাপুন।"),
+             ("The phone says that it may not install apps from Chrome yet. Tap <b>Settings</b> and switch on <b>Allow from this source</b>. If nothing more appears, go back one step.",
+              "ফোন বলবে, Chrome থেকে অ্যাপ ইনস্টলের অনুমতি এখনো নেই। <b>Settings</b> চাপুন, <b>Allow from this source</b> অন করুন। আর কিছু না এলে এক ধাপ পেছনে যান।"),
+             ("Tap <b>Install</b>, then <b>Open</b>.", "<b>Install</b> চাপুন, তারপর <b>Open</b>।")])}
+  {figure(APP_ART.replace("__ARROW__", arrow), ("A drawing: your phone may look a little different.", "ছবিটি একটি নমুনা: আপনার ফোনে একটু আলাদা দেখাতে পারে।"))}
+  {callout(("Why does the phone ask this?", "ফোন কেন এটা জিজ্ঞেস করে?"),
+           ("Android asks it once for every app that does not come from Google Play, and PalmCursor is not there yet. The app asks for no access to your photos, contacts, location or messages, and it sends nothing to us. Install it only from this page.",
+            "Google Play-র বাইরের যেকোনো অ্যাপেই Android একবার এটা জিজ্ঞেস করে, আর PalmCursor এখনো সেখানে নেই। অ্যাপটি আপনার ছবি, কন্টাক্ট, লোকেশন বা মেসেজ দেখার অনুমতি চায় না, আর আমাদের কাছে কিছুই পাঠায় না। শুধু এই পেজ থেকেই ইনস্টল করুন।"))}
+  {phones}
+</div></section>
+
+<section class="qs-sec" id="connect"><div class="wrap qs">
+  {qs_heading(2, ("Connect it to your PC", "PC-র সাথে যুক্ত করুন"))}
+  {qs_steps([("The PC needs PalmCursor for Windows. Not there yet? Open the <a href=\"palmcursor-download.html\">download page</a> on the PC. The phone and the PC must be on the <b>same Wi-Fi</b>.",
+              "PC-তে Windows-এর PalmCursor থাকতে হবে। না থাকলে PC-তে <a href=\"palmcursor-download.html\">ডাউনলোড পেজ</a> খুলুন। ফোন আর PC <b>একই Wi-Fi</b>-তে থাকতে হবে।"),
+             ("Open the app. Your PC appears by itself: <b>tap its name</b>.", "অ্যাপটি খুলুন। আপনার PC নিজেই চলে আসবে: <b>নামটিতে চাপ দিন</b>।"),
+             ("The phone and the PC show the <b>same number</b>. Press <b>Allow</b> on the PC. That is all, and only once: next time the touchpad opens by itself.",
+              "ফোনে আর PC-তে <b>একই নম্বর</b> দেখাবে। PC-তে <b>Allow</b> চাপুন। ব্যস, একবারই: এরপর অ্যাপ খুললেই টাচপ্যাড আসবে।")])}
+  {CONNECT_SHOTS}
+</div></section>
+
+<section class="qs-sec" id="help"><div class="wrap qs">
+  {qs_heading(3, ("If the app does not find the PC", "অ্যাপ PC খুঁজে না পেলে"))}
+  {missing}
+</div></section>
+
+<section class="qs-sec" id="other"><div class="wrap qs">
+  {qs_heading(4, ("Without the app", "অ্যাপ ছাড়া"))}
+  {callout(("In the phone's browser", "ফোনের ব্রাউজারে"),
+           ("PalmCursor also works in Chrome on the phone, with nothing to install. The <a href=\"palmcursor-quick-start.html#browser\">Quick Start guide</a> shows how.",
+            "ফোনের Chrome-এও PalmCursor চলে, কিছু ইনস্টল করতে হয় না। <a href=\"palmcursor-quick-start.html#browser\">দ্রুত গাইডে</a> দেখানো আছে।"))}
+  {callout(("iPhone and iPad", "iPhone ও iPad"),
+           ("They do not work with PalmCursor: they refuse the kind of connection it uses.", "এগুলোতে PalmCursor চলে না: যে ধরনের সংযোগ লাগে, iPhone ও iPad তা নিতে দেয় না।"))}
+</div></section>
+"""
+    return page("products/palmcursor-app.html", "PalmCursor app for Android · Phoenix Softworks",
+                "Get the PalmCursor app for your Android phone. It finds your Windows PC on your Wi-Fi by itself: no address to type and no PIN. In English and Bangla.",
                 body, "products")
 
 
@@ -1337,7 +1510,7 @@ def palmcursor_terms():
 
 def privacy():
     choice = " If you choose Bangla or English, your browser remembers that choice on your own device." if BANGLA else ""
-    body = doc_page("Privacy", "Last updated: 16 December 2026.", f"""
+    body = doc_page("Privacy", "Last updated: 25 December 2026.", f"""
 <h2>This website</h2>
 <p>This site has no accounts, forms, advertising, analytics or cookies of its own.{choice}</p>
 <p>The site is hosted by GitHub Pages. GitHub records the IP address of visitors for security, under GitHub's own privacy statement.</p>
@@ -1345,6 +1518,8 @@ def privacy():
 <p>The Download and contact buttons look up our current links from our own order page, which is hosted by Cloudflare. Nothing about you is sent with that request, apart from what any web request carries, such as your IP address.</p>
 <h2>Our software</h2>
 <p>Each product&rsquo;s licence terms say what it keeps and what it sends. Our first product, PalmCursor, works on your own network. It does not send your screen, clipboard, typing or any other data to us, and it has no advertising or tracking. What it keeps is stored on your PC: your settings and PIN, the names of approved phones, an activity log, its certificate, your licence key and the date your trial started. The <a href="palmcursor-terms.html">PalmCursor licence terms</a> give the full list.</p>
+<h2>The PalmCursor app for Android</h2>
+<p>The app talks only to PCs on your own network. It has no account, no advertising and no tracking, and it sends nothing to us. It keeps on your phone the name, the address and the certificate code of each PC you connected, and a secret that lets the phone in again. Forgetting a PC in the app, or removing the app, deletes them. It asks for no access to your photos, contacts, location or messages. The file you download is on this website, so GitHub sees that request like any other.</p>
 <h2>When you order</h2>
 <p>Our order page asks for your name, mobile number, Gmail address, Device ID and, for a paid order, how you paid, the number you paid from, the Transaction ID and the amount. It is hosted by Cloudflare. We see new orders in a private Telegram chat that only we can open: it shows your name, the plan, the amount and the payment details, and we can look up your contact details there. We use this to check your payment, make your key, renew and support your licence, and keep business records.</p>
 <h2>How long we keep it, and who sees it</h2>
@@ -1369,12 +1544,12 @@ def not_found():
 TEMPLATED = [p for p in load_products() if p.get("page")]      # products written from the master template
 PAGES = (("index.html", home), ("products/index.html", products_page), ("services.html", services_page), ("how-to-buy.html", how_to_buy), ("contact.html", contact),
          *[(f"products/{p['id']}.html", (lambda p=p: product_page(p))) for p in TEMPLATED],
-         ("products/palmcursor.html", palmcursor), ("products/palmcursor-download.html", palmcursor_download),
+         ("products/palmcursor.html", palmcursor), ("products/palmcursor-download.html", palmcursor_download), ("products/palmcursor-app.html", palmcursor_app),
          ("products/palmcursor-quick-start.html", quick_start), ("products/palmcursor-terms.html", palmcursor_terms),
          ("terms.html", terms), ("privacy.html", privacy), ("404.html", not_found))
 SEARCHABLE = ("", "products/", "services.html", "how-to-buy.html", "contact.html",
               *[f"products/{p['id']}.html" for p in TEMPLATED if not p.get("demo")], "products/palmcursor.html", "products/palmcursor-download.html",
-              "products/palmcursor-quick-start.html", "products/palmcursor-terms.html", "terms.html", "privacy.html")
+              "products/palmcursor-app.html", "products/palmcursor-quick-start.html", "products/palmcursor-terms.html", "terms.html", "privacy.html")
 # addresses that were live before and now lead on (each keeps ?lang=bn and #places)
 MOVED = {"get.html": "products/palmcursor-download.html", "products.html": "products/",
          "palmcursor.html": "products/palmcursor.html", "palmcursor-download.html": "products/palmcursor-download.html",

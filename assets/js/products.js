@@ -41,7 +41,7 @@ window.PHOENIX_PRODUCTS = [
   "id": "palmcursor",
   "name": "PalmCursor",
   "tagline": "Your phone is your PC's mouse and keyboard",
-  "description": "Control your Windows PC from your Android phone: touchpad, typing in Bangla and English, media keys, a game pad and the PC screen. Nothing to install on the phone.",
+  "description": "Control your Windows PC from your Android phone: touchpad, typing in Bangla and English, media keys, a game pad and the PC screen. The phone app finds your PC by itself.",
   "status": "live",
   "thumbnail": "assets/palmcursor/thumb.webp",
   "url": "products/palmcursor.html",
